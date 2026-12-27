@@ -30,7 +30,11 @@ button{cursor:pointer}
 h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
 .alt{margin:6px 0 0;font-size:14px;color:var(--etiket);font-weight:600}
 .yuvarlak{flex-shrink:0;width:44px;height:44px;border-radius:22px;border:0;background:var(--cip);color:var(--yazi);display:flex;align-items:center;justify-content:center}
-.gunler{display:flex;gap:8px;overflow-x:auto;margin:18px -20px 0;padding:0 20px 4px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline:20px}
+.ust-perde{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--zemin);z-index:6}
+.yapiskan{position:sticky;top:env(safe-area-inset-top);z-index:5;display:flex;align-items:center;gap:8px;margin:14px -20px 0;padding:8px 12px 8px 20px;background:var(--zemin);transition:box-shadow .15s}
+.yapiskan.golge{box-shadow:0 6px 14px -10px rgba(15,22,34,.35)}
+.yapiskan .yuvarlak{width:40px;height:40px}
+.gunler{flex:1;min-width:0;display:flex;gap:8px;overflow-x:auto;padding:2px 0;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 .gunler::-webkit-scrollbar{display:none}
 .gunler button{flex-shrink:0;height:40px;padding:0 16px;border:0;border-radius:20px;background:var(--cip);color:var(--cip-yazi);font-size:15px;font-weight:500;scroll-snap-align:start;position:relative}
 .gunler button[aria-current="true"]{background:var(--vurgu);color:var(--vurgu-yazi);font-weight:700}
@@ -50,8 +54,11 @@ h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.01em;line-height:1.1
 .kart.son p{font-style:italic;color:var(--yazi)}
 .amin{margin-top:12px;font-weight:700;color:var(--etiket);font-size:calc(var(--boy) * .9);letter-spacing:.04em}
 .perde{position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 110px);background:linear-gradient(to bottom,transparent,var(--zemin) 62%);pointer-events:none}
-.serit{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 18px);width:min(600px, calc(100% - 40px));height:52px;border-radius:26px;border:0;background:var(--serit);color:var(--serit-yazi);display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:14px;box-shadow:0 6px 20px rgba(15,22,34,.18)}
-.serit span:last-child{color:var(--serit-soluk)}
+[hidden]{display:none!important}
+.serit{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 18px);width:min(600px, calc(100% - 40px));height:52px;border-radius:26px;background:var(--serit);color:var(--serit-yazi);display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 22px;font-size:14px;box-shadow:0 6px 20px rgba(15,22,34,.18)}
+.serit .konum{font-variant-numeric:tabular-nums}
+.serit .sag{color:var(--serit-soluk);padding-right:14px}
+.yukari{height:38px;padding:0 14px 0 10px;border:0;border-radius:19px;background:rgba(255,255,255,.14);color:var(--serit-yazi);font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}
 .baslik2{display:flex;align-items:center;gap:10px}
 .bolum{background:var(--kart);border-radius:18px;padding:6px 18px;margin-top:18px}
 .bolum.ic{padding:18px}
@@ -201,7 +208,7 @@ function gunEkrani() {
   for (const d of liste) {
     if (d.not) { kartlar.push(el('aside', { class: 'kart not' }, el('p', { metin: d.not }))); continue; }
     no++;
-    kartlar.push(el('article', { class: 'kart', 'aria-label': 'Dua ' + no },
+    kartlar.push(el('article', { class: 'kart', 'aria-label': 'Dua ' + no, 'data-no': no },
       el('span', { class: 'no', metin: 'DUA ' + no }),
       el('p', { metin: d.t }),
       d.r ? el('span', { class: 'kay', metin: '(' + d.r.replace(' | ', ' · ') + ')' }) : null));
@@ -213,18 +220,41 @@ function gunEkrani() {
         el('p', { class: 'ust', metin: bugun ? tarihYazi() : 'Bugün ' + durum.bugun }),
         el('h1', { metin: bugun ? 'Günün duaları' : gun + ' duaları' }),
         ALT[gun] ? el('p', { class: 'alt', metin: ALT[gun] }) : null),
+    ),
+    el('div', { class: 'ust-perde', 'aria-hidden': 'true' }),
+    el('div', { class: 'yapiskan' },
+      el('nav', { class: 'gunler', 'aria-label': 'Günler' }, cipler),
       el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: { click: () => git('ayarlar') } }, svg(IKON.ayar))),
-    el('nav', { class: 'gunler', 'aria-label': 'Günler' }, cipler),
     bugun ? null : el('div', { class: 'don' }, el('span', { metin: 'Başka bir günün dualarına bakıyorsunuz.' }), el('button', { type: 'button', on: { click: () => { durum.gun = durum.bugun; ciz(true); } } }, 'Bugüne dön')),
     el('div', { class: 'liste' }, kartlar),
     el('div', { class: 'perde', 'aria-hidden': 'true' }),
-    el('button', { type: 'button', class: 'serit', 'aria-label': 'Ayarları aç', on: { click: () => git('ayarlar') } },
-      el('span', { metin: gun + ' · ' + sayi + ' dua' }),
-      el('span', { metin: ayar.bildirim.acik ? 'Bildirim ' + ayar.bildirim.saat : 'Ayarlar' }))
+    el('div', { class: 'serit', 'data-ozet': gun + ' · ' + sayi + ' dua' },
+      el('span', { class: 'konum', metin: gun + ' · ' + sayi + ' dua' }),
+      el('span', { class: 'sag', metin: ayar.bildirim.acik ? 'Bildirim ' + ayar.bildirim.saat : '' }),
+      el('button', { type: 'button', class: 'yukari', hidden: true, on: { click: basaDon } }, svg('<path d="M12 19V5M5 12l7-7 7 7"/>', 18), 'Başa dön'))
   ].filter(Boolean));
   const secili = kok.querySelector('.gunler [aria-current="true"]');
-  if (secili) secili.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (secili) { const n = secili.parentElement; n.scrollLeft = Math.max(0, secili.offsetLeft - n.offsetLeft - 8); }
+  konumGuncelle();
 }
+
+// Alttaki şerit: okunan yeri gösterir, aşağı inince "Başa dön" düğmesi çıkar.
+function basaDon() { window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+function konumGuncelle() {
+  kaydirmaBekliyor = false;
+  const kok = document.getElementById('uygulama'), serit = kok.querySelector('.serit');
+  if (durum.ekran !== 'gun' || !serit) return;
+  const asagi = window.scrollY > 300, kartlar = kok.querySelectorAll('.kart[data-no]'), sinir = window.innerHeight * 0.4;
+  let n = 0;
+  for (const k of kartlar) { if (k.getBoundingClientRect().top <= sinir) n = +k.dataset.no; else break; }
+  serit.querySelector('.konum').textContent = asagi && n ? 'Dua ' + n + ' / ' + kartlar.length : serit.dataset.ozet;
+  serit.querySelector('.yukari').hidden = !asagi;
+  serit.querySelector('.sag').hidden = asagi || !serit.querySelector('.sag').textContent;
+  kok.querySelector('.yapiskan')?.classList.toggle('golge', window.scrollY > 60);
+}
+var kaydirmaBekliyor = false;
+window.addEventListener('scroll', () => { if (!kaydirmaBekliyor) { kaydirmaBekliyor = true; requestAnimationFrame(konumGuncelle); } }, { passive: true });
+window.addEventListener('resize', () => konumGuncelle());
 
 function ayarEkrani() {
   const kok = document.getElementById('uygulama');

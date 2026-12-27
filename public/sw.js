@@ -1,5 +1,5 @@
 // İnternet varken yeni sürümü alır, yoksa telefondaki kopyayı açar.
-const AD = 'dualar-46baa5a3', DOSYA = ['./', 'manifest.webmanifest', 'fonts/manrope.woff2', 'ikon-180.png', 'ikon-192.png', 'ikon-512.png'];
+const AD = 'dualar-881bda02', DOSYA = ['./', 'manifest.webmanifest', 'fonts/manrope.woff2', 'ikon-180.png', 'ikon-192.png', 'ikon-512.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(AD).then((c) => c.addAll(DOSYA)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('dualar-') && x !== AD).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {

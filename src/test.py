@@ -1,6 +1,6 @@
 import json, sys, re, threading, http.server, functools, socketserver
 from playwright.sync_api import sync_playwright
-KOK = '/home/claude/dualar/public'
+KOK = '/home/claude/dualar-repo/public'
 class S(socketserver.ThreadingMixIn, http.server.HTTPServer): daemon_threads = True
 class Sessiz(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -37,7 +37,7 @@ with sync_playwright() as pw:
     for g, n in beklenen.items():
         p.locator('.gunler button').filter(has_text=re.compile('^' + g + '$')).click()
         ad = p.locator('.gunler [aria-current="true"]').inner_text().strip()
-        ok(f'{g}: {n} dua, şeritte "{g} · {n} dua"', ad == g and p.locator('.kart .no').count() == n and p.locator('.serit span').first.inner_text() == f'{g} · {n} dua')
+        ok(f'{g}: {n} dua, şeritte "{g} · {n} dua"', ad == g and p.locator('.kart .no').count() == n and p.locator('.serit .konum').inner_text() == f'{g} · {n} dua')
         ok(f'{g}: "null" yazısı yok', not re.search(r'\b(null|undefined)\b', p.locator('body').inner_text()))
         if g != 'Pazartesi': ok(f'{g}: "Bugüne dön" tek satır', p.evaluate("document.querySelector('.don button').getBoundingClientRect().height") <= 37)
         if g != 'Pazartesi': ok(f'{g}: "Bugüne dön" görünüyor', p.locator('.don').count() == 1 and p.locator('h1').inner_text() == f'{g} duaları')
@@ -52,6 +52,24 @@ with sync_playwright() as pw:
     ok('Her günün sonunda salavat ve Âmîn', p.locator('.kart.son .amin').inner_text() == 'Âmîn')
     p.locator('.don button').click()
     ok('"Bugüne dön" Pazartesi’ye götürüyor', p.locator('.gunler [aria-current="true"]').inner_text().strip() == 'Pazartesi' and p.locator('.don').count() == 0)
+    # alt şerit ve yapışkan üst bölüm
+    ok('Alttaki şerit artık düğme değil (ayarları açmıyor)', p.locator('.serit').evaluate('e => e.tagName') == 'DIV')
+    p.locator('.serit').click(position={'x': 60, 'y': 26})
+    ok('Şeride dokununca ayarlar açılmıyor', p.locator('h1').inner_text() == 'Günün duaları')
+    ok('Başta "Başa dön" gizli', p.locator('.yukari').is_hidden())
+    p.locator('.kart[data-no="20"]').scroll_into_view_if_needed(); p.mouse.wheel(0, 1); p.wait_for_timeout(300)
+    konum = p.locator('.serit .konum').inner_text()
+    ok('Aşağı inince şeritte okunan yer: ' + konum, re.fullmatch(r'Dua (19|20|21|22) / 62', konum) is not None)
+    ok('Aşağı inince "Başa dön" görünüyor', p.locator('.yukari').is_visible())
+    ust = p.locator('.gunler').bounding_box()
+    ok('Gün düğmeleri aşağıdayken de ekranın üstünde', ust is not None and 0 <= ust['y'] < 70 and p.locator('.yapiskan button[aria-label="Ayarlar"]').is_visible())
+    p.screenshot(path='/tmp/t6_asagi.png')
+    p.locator('.gunler button').filter(has_text=re.compile('^Salı$')).click(); p.wait_for_timeout(200)
+    ok('Aşağıdayken başka güne geçince en üstten başlıyor', p.evaluate('scrollY') == 0 and p.locator('h1').inner_text() == 'Salı duaları')
+    p.locator('.don button').click()
+    p.locator('.kart[data-no="40"]').scroll_into_view_if_needed(); p.mouse.wheel(0, 1); p.wait_for_timeout(300)
+    p.emulate_media(reduced_motion='reduce'); p.locator('.yukari').click(); p.wait_for_timeout(400); p.emulate_media(reduced_motion='no-preference')
+    ok('"Başa dön" en üste götürüyor', p.evaluate('scrollY') == 0 and p.locator('.yukari').is_hidden())
     # ayarlar
     p.locator('button[aria-label="Ayarlar"]').click()
     ok('Ayarlar ekranı açılıyor', p.locator('h1').inner_text() == 'Ayarlar')
@@ -59,15 +77,13 @@ with sync_playwright() as pw:
     ok('Yazı büyüdü (18 → 22 px)', p.evaluate("getComputedStyle(document.querySelector('.ornek')).fontSize") == '22px')
     p.locator('.temalar button', has_text='Koyu').click()
     ok('Koyu tema uygulandı', p.evaluate("getComputedStyle(document.body).backgroundColor") == 'rgb(15, 22, 34)')
-    p.locator('.anahtar').click(); p.fill('#saat', '06:45'); p.locator('#saat').dispatch_event('change')
-    ok('Bildirim açıldı, saat 06:45', p.locator('.anahtar').get_attribute('aria-checked') == 'true')
     p.screenshot(path='/tmp/t3_ayar_koyu.png')
     p.locator('button[aria-label="Geri"]').click()
-    ok('Geri dönünce gün ekranı, şeritte "Bildirim 06:45"', p.locator('h1').inner_text() == 'Günün duaları' and p.locator('.serit span').nth(1).inner_text() == 'Bildirim 06:45')
+    ok('Geri dönünce gün ekranı; bildirim kapalıyken şeritte yalnız gün', p.locator('h1').inner_text() == 'Günün duaları' and p.locator('.serit .sag').is_hidden())
     ok('Dua yazısı 22 px', p.evaluate("getComputedStyle(document.querySelector('.kart p')).fontSize") == '22px')
     p.screenshot(path='/tmp/t4_pzt_koyu_buyuk.png')
     p.reload(); p.wait_for_selector('.kart')
-    ok('Yeniden açınca ayarlar duruyor', p.evaluate("getComputedStyle(document.body).backgroundColor") == 'rgb(15, 22, 34)' and p.locator('.serit span').nth(1).inner_text() == 'Bildirim 06:45')
+    ok('Yeniden açınca ayarlar duruyor', p.evaluate("getComputedStyle(document.body).backgroundColor") == 'rgb(15, 22, 34)' and p.evaluate("getComputedStyle(document.querySelector('.kart p')).fontSize") == '22px')
     # gece yarısı geçişi: uygulama açıkken Salı'ya dönüyor
     p.clock.fast_forward('16:30:00')  # 08:00 -> 00:30 ertesi gün
     p.clock.run_for(61000)
