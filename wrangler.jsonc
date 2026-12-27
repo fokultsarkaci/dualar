@@ -1,6 +1,9 @@
 {
   "name": "dualar",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public/" },
+  "assets": { "directory": "./public/", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "MERKEZ", "class_name": "Merkez" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Merkez"] }],
   "observability": { "enabled": false }
 }

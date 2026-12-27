@@ -65,6 +65,8 @@ h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.01em;line-height:1.1
 .anahtar[aria-checked="true"]::after{left:23px}
 input[type="time"]{height:40px;padding:0 12px;border:0;border-radius:12px;background:var(--zemin);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;min-width:96px}
 input[type="time"]:disabled{opacity:.45}
+.kucuk{flex-shrink:0;height:40px;padding:0 16px;border:0;border-radius:12px;background:var(--zemin);font-size:15px;font-weight:700}
+.kucuk:disabled,.anahtar:disabled{opacity:.5}
 .boyut{display:flex;justify-content:space-between;align-items:center}
 .boyut b{font-size:16px;font-weight:600}
 .boyut div{display:flex;gap:8px}
@@ -100,6 +102,63 @@ function ayarOku() {
 function ayarYaz() { try { localStorage.setItem(ANAHTAR, JSON.stringify(ayar)); } catch {} }
 
 let ayar = ayarOku();
+
+/* ---- bildirim ---- */
+class Uyari extends Error {}
+const b64u = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const cozu = (m) => Uint8Array.from(atob(m.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+const dakika = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+const fark = () => -new Date().getTimezoneOffset();
+function kimlik() {
+  try {
+    let k = localStorage.getItem('dualar-kimlik');
+    if (!k) { k = b64u(crypto.getRandomValues(new Uint8Array(32))); localStorage.setItem('dualar-kimlik', k); }
+    return k;
+  } catch { return b64u(crypto.getRandomValues(new Uint8Array(32))); }
+}
+async function api(yol, metot, govde) {
+  const r = await fetch('/api/' + yol, { method: metot, headers: govde ? { 'Content-Type': 'application/json' } : {}, body: govde ? JSON.stringify(govde) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.hata || 'hata'), { kod: r.status });
+  return j;
+}
+function bildirimEngeli() {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const anaEkran = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  if (ios && !anaEkran) return 'Bildirim için uygulamayı önce Safari’de Paylaş › Ana Ekrana Ekle ile ana ekrana ekleyin ve oradan açın.';
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return 'Bu tarayıcı bildirimi desteklemiyor.';
+  return null;
+}
+async function abonelik() {
+  const reg = await navigator.serviceWorker.ready;
+  let s = await reg.pushManager.getSubscription();
+  if (!s) { const { anahtar } = await api('anahtar', 'GET'); s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: cozu(anahtar) }); }
+  const j = s.toJSON();
+  return { uc: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth };
+}
+async function bildirimAc() {
+  const engel = bildirimEngeli(); if (engel) throw new Uyari(engel);
+  const izin = await Notification.requestPermission();
+  if (izin !== 'granted') throw new Uyari('Bildirim izni verilmedi. iPhone’da Ayarlar › Bildirimler › Dualar bölümünden izin verebilirsiniz.');
+  await api('abone', 'PUT', { kimlik: kimlik(), abone: await abonelik(), saat: dakika(ayar.bildirim.saat), fark: fark() });
+}
+async function bildirimKapat() {
+  try { await api('abone', 'DELETE', { kimlik: kimlik() }); } catch {}
+  try { const s = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); await s?.unsubscribe(); } catch {}
+}
+// Açılışta eşitle: telefonun bildirim adresi değiştiyse ya da saat dilimi değiştiyse sunucu güncel kalsın.
+async function esitle() {
+  if (!ayar.bildirim.acik || bildirimEngeli() || Notification.permission !== 'granted') return;
+  try { await api('abone', 'PUT', { kimlik: kimlik(), abone: await abonelik(), saat: dakika(ayar.bildirim.saat), fark: fark() }); } catch {}
+}
+function hataYazi(e) {
+  if (e instanceof Uyari) return e.message;
+  if (e && e.kod) return 'Sunucu isteği kabul etmedi (' + e.kod + '). Biraz sonra yeniden deneyin.';
+  if (e instanceof TypeError) return 'İnternete bağlanılamadı. Bağlantınızı kontrol edip yeniden deneyin.';
+  return 'Bildirim açılamadı. Uygulamayı kapatıp açtıktan sonra yeniden deneyin.';
+}
+let bilMesaj = '', bilMesgul = false;
+
 const bugunAdi = () => GUNLER[(new Date().getDay() + 6) % 7];
 let durum = { ekran: 'gun', gun: bugunAdi(), bugun: bugunAdi(), tarih: new Date().toDateString() };
 
@@ -173,18 +232,40 @@ function ayarEkrani() {
   const ornek = el('p', { class: 'ornek', metin: 'Allahım! Ben Senden faydalı ilim, geniş rızık ve her derde şifa istiyorum.' });
   const boyutDugme = (fark, etiket, yazi) => el('button', { type: 'button', 'aria-label': etiket, disabled: (fark < 0 ? ayar.boyut === 0 : ayar.boyut === BOYUTLAR.length - 1), on: { click: () => { ayar.boyut = Math.min(BOYUTLAR.length - 1, Math.max(0, ayar.boyut + fark)); ayarYaz(); uygula(); ciz(); } } }, yazi);
   const tema = (k, ad) => el('button', { type: 'button', role: 'radio', 'aria-checked': ayar.tema === k ? 'true' : 'false', on: { click: () => { ayar.tema = k; ayarYaz(); uygula(); ciz(); } } }, svg(IKON[k]), ad);
-  kok.replaceChildren(
+  kok.replaceChildren(...[
     el('header', { class: 'baslik2' },
       el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Geri', on: { click: () => git('gun') } }, svg(IKON.geri)),
       el('h1', { metin: 'Ayarlar' })),
     el('section', { class: 'bolum', 'aria-label': 'Hatırlatma' },
       el('div', { class: 'satir' },
         el('div', {}, el('b', { id: 'bil-etiket', metin: 'Günlük hatırlatma' }), el('small', { metin: 'Dokununca günün duaları açılır' })),
-        el('button', { type: 'button', class: 'anahtar', role: 'switch', 'aria-checked': b.acik ? 'true' : 'false', 'aria-labelledby': 'bil-etiket', on: { click: () => { b.acik = !b.acik; ayarYaz(); ciz(); } } })),
+        el('button', { type: 'button', class: 'anahtar', role: 'switch', 'aria-checked': b.acik ? 'true' : 'false', 'aria-labelledby': 'bil-etiket', disabled: bilMesgul, on: { click: async () => {
+          if (bilMesgul) return; bilMesgul = true; bilMesaj = b.acik ? 'Kapatılıyor…' : 'Açılıyor…'; ciz();
+          try {
+            if (!b.acik) { await bildirimAc(); b.acik = true; bilMesaj = 'Bildirim açıldı. Her gün ' + b.saat + '’de gelecek.'; }
+            else { await bildirimKapat(); b.acik = false; bilMesaj = 'Bildirim kapatıldı.'; }
+            ayarYaz();
+          } catch (e) { bilMesaj = hataYazi(e); }
+          bilMesgul = false; ciz();
+        } } })),
       el('div', { class: 'satir' },
         el('label', { for: 'saat' }, el('b', { metin: 'Saat' })),
-        el('input', { id: 'saat', type: 'time', value: b.saat, disabled: !b.acik, on: { change: (e) => { if (/^\d{2}:\d{2}$/.test(e.target.value)) { b.saat = e.target.value; ayarYaz(); } } } })),
-      el('p', { class: 'uyari', metin: 'Bildirimin telefona gelmesi bir sonraki aşamada bağlanacak; saat şimdiden kaydediliyor.' })),
+        el('input', { id: 'saat', type: 'time', value: b.saat, disabled: !b.acik || bilMesgul, on: { change: async (e) => {
+          if (!/^\d{2}:\d{2}$/.test(e.target.value)) return;
+          const eski = b.saat; b.saat = e.target.value; ayarYaz();
+          try { await api('abone', 'PUT', { kimlik: kimlik(), saat: dakika(b.saat), fark: fark() }); bilMesaj = 'Kaydedildi. Bildirim her gün ' + b.saat + '’de gelecek.'; }
+          catch (er) { if (er.kod === 404) { try { await bildirimAc(); bilMesaj = 'Kaydedildi. Bildirim her gün ' + b.saat + '’de gelecek.'; } catch (e2) { b.saat = eski; ayarYaz(); bilMesaj = hataYazi(e2); } } else { b.saat = eski; ayarYaz(); bilMesaj = hataYazi(er); } }
+          ciz();
+        } } })),
+      b.acik ? el('div', { class: 'satir' },
+        el('div', {}, el('b', { metin: 'Deneme bildirimi' }), el('small', { metin: 'Birkaç saniye içinde gelmeli' })),
+        el('button', { type: 'button', class: 'kucuk', disabled: bilMesgul, on: { click: async () => {
+          bilMesgul = true; bilMesaj = 'Gönderiliyor…'; ciz();
+          try { const r = await api('deneme', 'POST', { kimlik: kimlik() }); bilMesaj = r.kod >= 200 && r.kod < 300 ? 'Gönderildi. Bildirim gelmediyse iPhone’da Ayarlar › Bildirimler › Dualar bölümünü kontrol edin.' : 'Bildirim servisi yanıt vermedi (' + r.kod + '). Bildirimi kapatıp yeniden açmayı deneyin.'; }
+          catch (e) { bilMesaj = e.kod === 404 ? 'Bu telefonun kaydı bulunamadı. Bildirimi kapatıp yeniden açın.' : hataYazi(e); }
+          bilMesgul = false; ciz();
+        } } }, 'Gönder')) : null,
+      bilMesaj ? el('p', { class: 'uyari', role: 'status', metin: bilMesaj }) : null),
     el('section', { class: 'bolum ic', 'aria-label': 'Yazı boyutu' },
       el('div', { class: 'boyut' }, el('b', { metin: 'Yazı boyutu' }), el('div', {}, boyutDugme(-1, 'Yazıyı küçült', 'A−'), boyutDugme(1, 'Yazıyı büyüt', 'A+'))),
       ornek),
@@ -193,7 +274,7 @@ function ayarEkrani() {
       el('div', { class: 'temalar', role: 'radiogroup', 'aria-label': 'Görünüm' }, tema('acik', 'Açık'), tema('koyu', 'Koyu'), tema('oto', 'Otomatik'))),
     el('p', { class: 'dip', metin: 'Ayarlar yalnızca bu telefonda saklanır; her telefonun ayarı kendine aittir.' }),
     el('p', { class: 'dip', metin: 'Dualar: Aliyyü’l-Kârî, El-Hizbü’l-A’zam. Hazırlayan: Mehmet Ali Damarlıtaş.' })
-  );
+  ].filter(Boolean));
 }
 
 function ciz(basaDon) {
@@ -224,7 +305,11 @@ setInterval(gunuDenetle, 60000);
 if (location.hash === '#ayarlar') history.replaceState(null, '', location.pathname);
 uygula();
 ciz();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.git === 'bugun') { gunuDenetle(); durum.gun = durum.bugun; if (durum.ekran !== 'gun') { durum.ekran = 'gun'; if (location.hash === '#ayarlar') history.replaceState(null, '', location.pathname); } ciz(true); } });
+}
+esitle();
 </script>
 </body>
 </html>

@@ -15,3 +15,15 @@ self.addEventListener('fetch', (e) => {
     return Promise.race([ag.then((r) => (r.ok ? r : eski)).catch(() => eski), bekle]);
   })());
 });
+self.addEventListener('push', (e) => {
+  let d = {}; try { d = e.data.json(); } catch {}
+  e.waitUntil(self.registration.showNotification(d.baslik || 'Günün duaları', { body: d.metin || 'Bugünün duaları seni bekliyor.', tag: d.etiket || 'dua', icon: 'ikon-192.png', lang: 'tr', data: 'dua' }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const [p] = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (p) { p.postMessage({ git: 'bugun' }); return p.focus(); }
+    return self.clients.openWindow('./');
+  })());
+});
