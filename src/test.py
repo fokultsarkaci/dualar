@@ -29,8 +29,8 @@ with sync_playwright() as pw:
     ok('Başlık "Günün duaları", tarih "28 Aralık Pazartesi"', p.locator('h1').inner_text() == 'Günün duaları' and p.locator('.ust').inner_text() == '28 Aralık Pazartesi')
     ok('Sayfada "null" ya da "undefined" yazısı yok', not re.search(r'\b(null|undefined)\b', p.locator('body').inner_text()))
     ok('Pazartesi 62 dua', p.locator('.kart .no').count() == 62)
-    ok('İlk dua metni doğru', p.locator('.kart p').first.inner_text() == D['Pazartesi'][0]['t'])
-    ok('Pazartesi 13 düzeltilmiş hali', 'siper ediniyor' in p.locator('.kart p').nth(12).inner_text())
+    ok('İlk dua metni doğru', p.locator('.kart[data-no] p').first.inner_text() == D['Pazartesi'][0]['t'])
+    ok('Pazartesi 13 düzeltilmiş hali', 'siper ediniyor' in p.locator('.kart[data-no] p').nth(12).inner_text())
     p.screenshot(path='/tmp/t1_pzt.png')
     # gün gezme ve sayılar
     beklenen = {'Pazartesi': 62, 'Salı': 81, 'Çarşamba': 62, 'Perşembe': 46, 'Cuma': 76, 'Cumartesi': 62, 'Pazar': 63}
@@ -43,7 +43,7 @@ with sync_playwright() as pw:
         if g != 'Pazartesi': ok(f'{g}: "Bugüne dön" görünüyor', p.locator('.don').count() == 1 and p.locator('h1').inner_text() == f'{g} duaları')
     p.locator('.gunler button').filter(has_text=re.compile('^Perşembe$')).click()
     ok('Perşembe: açıklama notu numarasız kart', p.locator('.kart.not').count() == 1)
-    ok('Perşembe 7: nefes alıp verişte', 'nefes alıp verişte' in p.locator('.kart p').nth(6).inner_text())
+    ok('Perşembe 7: nefes alıp verişte', 'nefes alıp verişte' in p.locator('.kart[data-no] p').nth(6).inner_text())
     p.locator('.gunler button').filter(has_text=re.compile('^Cumartesi$')).click()
     ok('Cumartesi: istiâze ve besmele girişi', p.locator('.kart.giris p').count() == 2)
     ok('Cumartesi: 62 ayet kaynağı', p.locator('.kart .kay').count() == 62 and p.locator('.kart .kay').first.inner_text() == '(Fâtiha: 1-7)')
@@ -52,6 +52,20 @@ with sync_playwright() as pw:
     ok('Her günün sonunda salavat ve Âmîn', p.locator('.kart.son .amin').inner_text() == 'Âmîn')
     p.locator('.don button').click()
     ok('"Bugüne dön" Pazartesi’ye götürüyor', p.locator('.gunler [aria-current="true"]').inner_text().strip() == 'Pazartesi' and p.locator('.don').count() == 0)
+    # istihare kartı
+    for g in beklenen:
+        p.locator('.gunler button').filter(has_text=re.compile('^' + g + '$')).click()
+        ilk = p.locator('.liste > *').first
+        ok(f'{g}: ilk kart kapalı "İstihare Duası ve Önemi"', ilk.evaluate("e => e.matches('details.kart.ist') && !e.open") and ilk.locator('summary').inner_text() == 'İstihare Duası ve Önemi')
+    p.locator('.don button').click()
+    ok('İstihare kapalıyken içeriği görünmüyor', p.locator('.kart.ist .ar').first.is_hidden())
+    p.locator('.kart.ist > summary').click(); p.wait_for_timeout(300)
+    ok('Dokununca açılıyor: Arapça, okunuş, neden önemli', p.locator('.kart.ist .ar').count() == 4 and p.locator('.kart.ist .ar').first.is_visible() and 'Neden önemli' in p.locator('.kart.ist').inner_text() and 'Kâle: ve yüsemmî hâcetehû.' in p.locator('.kart.ist').inner_text())
+    ok('Arapça yazı tipi yüklü', p.evaluate("document.fonts.check('20px Amiri', 'اللَّهُمَّ')"))
+    ok('İstihare açıkken yatay taşma yok', p.evaluate('document.documentElement.scrollWidth') <= 390)
+    ok('Dua numaraları istihareden etkilenmedi (ilk numaralı kart Dua 1)', p.locator('.kart[data-no]').first.get_attribute('data-no') == '1')
+    p.locator('.kart.ist > summary').click()
+    ok('Tekrar dokununca kapanıyor', p.locator('.kart.ist').evaluate('e => !e.open'))
     # alt şerit ve yapışkan üst bölüm
     ok('Alttaki şerit artık düğme değil (ayarları açmıyor)', p.locator('.serit').evaluate('e => e.tagName') == 'DIV')
     p.locator('.serit').click(position={'x': 60, 'y': 26})
@@ -80,10 +94,10 @@ with sync_playwright() as pw:
     p.screenshot(path='/tmp/t3_ayar_koyu.png')
     p.locator('button[aria-label="Geri"]').click()
     ok('Geri dönünce gün ekranı; bildirim kapalıyken şeritte yalnız gün', p.locator('h1').inner_text() == 'Günün duaları' and p.locator('.serit .sag').is_hidden())
-    ok('Dua yazısı 22 px', p.evaluate("getComputedStyle(document.querySelector('.kart p')).fontSize") == '22px')
+    ok('Dua yazısı 22 px', p.evaluate("getComputedStyle(document.querySelector('.kart[data-no] p')).fontSize") == '22px')
     p.screenshot(path='/tmp/t4_pzt_koyu_buyuk.png')
     p.reload(); p.wait_for_selector('.kart')
-    ok('Yeniden açınca ayarlar duruyor', p.evaluate("getComputedStyle(document.body).backgroundColor") == 'rgb(15, 22, 34)' and p.evaluate("getComputedStyle(document.querySelector('.kart p')).fontSize") == '22px')
+    ok('Yeniden açınca ayarlar duruyor', p.evaluate("getComputedStyle(document.body).backgroundColor") == 'rgb(15, 22, 34)' and p.evaluate("getComputedStyle(document.querySelector('.kart[data-no] p')).fontSize") == '22px')
     # gece yarısı geçişi: uygulama açıkken Salı'ya dönüyor
     p.clock.fast_forward('16:30:00')  # 08:00 -> 00:30 ertesi gün
     p.clock.run_for(61000)
@@ -103,7 +117,8 @@ with sync_playwright() as pw:
     for g in beklenen:
         p.locator('.gunler button').filter(has_text=re.compile('^' + g + '$')).click()
         tas = p.evaluate("document.documentElement.scrollWidth > window.innerWidth")
-        ok(f'320 px ekran, en büyük yazı, {g}: yatay taşma yok', not tas)
+        if g == 'Pazartesi': p.locator('.kart.ist > summary').click(); p.wait_for_timeout(200)
+        ok(f'320 px ekran, en büyük yazı, {g}: yatay taşma yok', not tas and p.evaluate("document.documentElement.scrollWidth > window.innerWidth") is False)
     ctx.close()
     # 4) çevrimdışı: service worker kurulduktan sonra internetsiz açılış
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, locale='tr-TR')
@@ -114,6 +129,8 @@ with sync_playwright() as pw:
     ok('İnternet yokken de açılıyor (dua sayısı ' + str(p.locator('.kart .no').count()) + ')', p.locator('.kart .no').count() > 40)
     font = p.evaluate("document.fonts.check('16px Manrope')")
     ok('İnternet yokken yazı tipi yüklü', font)
+    p.locator('.kart.ist > summary').click(); p.wait_for_timeout(500)
+    ok('İnternet yokken Arapça yazı tipi yüklü', p.evaluate("document.fonts.load('20px Amiri', 'الله').then(f => f.length > 0)"))
     ctx.close(); b.close()
 srv.shutdown()
 print('\n'.join(sonuc)); print('Hatalar:', hatalar or 'yok')

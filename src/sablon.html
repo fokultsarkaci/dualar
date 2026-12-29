@@ -15,6 +15,7 @@
 <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Manrope;src:url(fonts/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Amiri;src:url(fonts/amiri.woff2) format("woff2");font-display:swap}
 :root{--zemin:#EEF1F5;--kart:#FFFFFF;--yazi:#17202E;--soluk:#5A6578;--vurgu:#24406B;--vurgu-yazi:#FFFFFF;--etiket:#24406B;--cip:#FFFFFF;--cip-yazi:#3A4659;--cizgi:#DCE2EA;--serit:#17202E;--serit-yazi:#FFFFFF;--serit-soluk:#B7C3D6;--anahtar:#24406B;--boy:18px;color-scheme:light}
 :root[data-tema="koyu"]{--zemin:#0F1622;--kart:#1A2433;--yazi:#E8EDF5;--soluk:#9AA6B8;--vurgu:#5F8FD6;--vurgu-yazi:#0B1220;--etiket:#9DBBE6;--cip:#1A2433;--cip-yazi:#C9D3E2;--cizgi:#263246;--serit:#263246;--serit-yazi:#E8EDF5;--serit-soluk:#9AA6B8;--anahtar:#5F8FD6;color-scheme:dark}
 @media (prefers-color-scheme: dark){:root[data-tema="oto"]{--zemin:#0F1622;--kart:#1A2433;--yazi:#E8EDF5;--soluk:#9AA6B8;--vurgu:#5F8FD6;--vurgu-yazi:#0B1220;--etiket:#9DBBE6;--cip:#1A2433;--cip-yazi:#C9D3E2;--cizgi:#263246;--serit:#263246;--serit-yazi:#E8EDF5;--serit-soluk:#9AA6B8;--anahtar:#5F8FD6;color-scheme:dark}}
@@ -51,6 +52,27 @@ h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.01em;line-height:1.1
 .kart.giris{text-align:center}
 .kart.giris p{color:var(--yazi)}
 .kart.son{text-align:center;padding:22px 18px}
+.kart.ist{border:1.5px solid var(--cizgi)}
+.kart.ist .gir{font-size:calc(var(--boy) * .85);color:var(--soluk);font-style:italic;margin-bottom:12px}
+.kart.ist .meal p+p{margin-top:10px}
+.kart.ist .sav{font-family:Amiri,serif;font-style:normal;font-size:1.15em}
+.kart.ist .dip{margin-top:10px;font-size:calc(var(--boy) * .75);color:var(--soluk)}
+.kart.ist{padding:0}
+.kart.ist{overflow:hidden;border-color:var(--vurgu)}
+.kart.ist>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:56px;padding:0 18px;font-size:15px;font-weight:700;background:var(--vurgu);color:var(--vurgu-yazi)}
+.kart.ist[open] .ic{padding-top:16px}
+.kart.ist>summary::-webkit-details-marker{display:none}
+.kart.ist>summary::after{content:'';width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.kart.ist[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.kart.ist .ic{padding:0 18px 20px}
+.kart.ist h3{margin:16px 0 6px;padding-top:12px;border-top:1px solid var(--cizgi);font-size:13px;font-weight:700;color:var(--etiket);letter-spacing:.04em}
+.kart.ist .ar{font-family:Amiri,serif;direction:rtl;text-align:right;font-size:calc(var(--boy) * 1.35);line-height:2.1;margin-top:6px}
+.kart.ist .ar+.ar{margin-top:6px}
+.kart.ist .oku{font-style:italic}
+.kart.ist .oku p+p,.kart.ist .ned p+p{margin-top:8px}
+.kart.ist .ned p{font-size:calc(var(--boy) * .9)}
+.kart.ist .ned b{color:var(--etiket)}
+.kart.ist .kaynak{margin-top:10px;font-size:calc(var(--boy) * .72);color:var(--soluk)}
 .kart.son p{font-style:italic;color:var(--yazi)}
 .amin{margin-top:12px;font-weight:700;color:var(--etiket);font-size:calc(var(--boy) * .9);letter-spacing:.04em}
 .perde{position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 110px);background:linear-gradient(to bottom,transparent,var(--zemin) 62%);pointer-events:none}
@@ -91,6 +113,7 @@ input[type="time"]:disabled{opacity:.45}
 <body>
 <main id="uygulama" class="ekran" aria-live="polite"></main>
 <script id="veri" type="application/json">__VERI__</script>
+<script id="istihare" type="application/json">__ISTIHARE__</script>
 <script>
 "use strict";
 const VERI = JSON.parse(document.getElementById('veri').textContent);
@@ -203,7 +226,7 @@ function gunEkrani() {
   const kok = document.getElementById('uygulama');
   const cipler = GUNLER.map((g) => el('button', { type: 'button', 'aria-current': g === gun ? 'true' : 'false', 'aria-label': g + (g === durum.bugun ? ', bugün' : ''), on: { click: () => { durum.gun = g; ciz(true); } } }, g, g === durum.bugun ? el('span', { class: 'bugun', 'aria-hidden': 'true' }) : null));
   let no = 0;
-  const kartlar = [];
+  const kartlar = [istihareKarti()];
   if (GIRIS[gun]) kartlar.push(el('article', { class: 'kart giris' }, GIRIS[gun].map((s) => el('p', { metin: s }))));
   for (const d of liste) {
     if (d.not) { kartlar.push(el('aside', { class: 'kart not' }, el('p', { metin: d.not }))); continue; }
@@ -255,6 +278,24 @@ function konumGuncelle() {
 var kaydirmaBekliyor = false;
 window.addEventListener('scroll', () => { if (!kaydirmaBekliyor) { kaydirmaBekliyor = true; requestAnimationFrame(konumGuncelle); } }, { passive: true });
 window.addEventListener('resize', () => konumGuncelle());
+
+const IST = JSON.parse(document.getElementById('istihare').textContent);
+function istihareKarti() {
+  const p = (m, c) => el('p', { class: c, metin: m });
+  return el('details', { class: 'kart ist' },
+    el('summary', {}, el('span', { metin: 'İstihare Duası ve Önemi' })),
+    el('div', { class: 'ic' },
+      el('p', { class: 'gir' }, IST.giris.split('ﷺ').flatMap((m, i) => i ? [el('span', { class: 'sav', metin: 'ﷺ' }), m] : [m])),
+      el('div', { class: 'meal' }, IST.meal.map((m) => p(m))),
+      p(IST.dipnot, 'dip'),
+      el('h3', { metin: 'Arapçası' }),
+      IST.arapca.map((m) => el('p', { class: 'ar', lang: 'ar', metin: m })),
+      el('h3', { metin: 'Okunuşu' }),
+      el('div', { class: 'oku' }, IST.okunus.map((m) => p(m))),
+      el('h3', { metin: 'Neden önemli' }),
+      el('div', { class: 'ned' }, IST.neden.map((m) => { const i = m.indexOf(':'); return i > 0 && i < 25 ? el('p', {}, el('b', { metin: m.slice(0, i + 1) }), m.slice(i + 1)) : p(m); })),
+      p(IST.kaynak, 'kaynak')));
+}
 
 function ayarEkrani() {
   const kok = document.getElementById('uygulama');
