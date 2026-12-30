@@ -16,9 +16,9 @@
 <style>
 @font-face{font-family:Manrope;src:url(fonts/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
 @font-face{font-family:Amiri;src:url(fonts/amiri.woff2) format("woff2");font-display:swap}
-:root{--zemin:#EEF1F5;--kart:#FFFFFF;--yazi:#17202E;--soluk:#5A6578;--vurgu:#24406B;--vurgu-yazi:#FFFFFF;--etiket:#24406B;--cip:#FFFFFF;--cip-yazi:#3A4659;--cizgi:#DCE2EA;--serit:#17202E;--serit-yazi:#FFFFFF;--serit-soluk:#B7C3D6;--anahtar:#24406B;--boy:18px;color-scheme:light}
-:root[data-tema="koyu"]{--zemin:#0F1622;--kart:#1A2433;--yazi:#E8EDF5;--soluk:#9AA6B8;--vurgu:#5F8FD6;--vurgu-yazi:#0B1220;--etiket:#9DBBE6;--cip:#1A2433;--cip-yazi:#C9D3E2;--cizgi:#263246;--serit:#263246;--serit-yazi:#E8EDF5;--serit-soluk:#9AA6B8;--anahtar:#5F8FD6;color-scheme:dark}
-@media (prefers-color-scheme: dark){:root[data-tema="oto"]{--zemin:#0F1622;--kart:#1A2433;--yazi:#E8EDF5;--soluk:#9AA6B8;--vurgu:#5F8FD6;--vurgu-yazi:#0B1220;--etiket:#9DBBE6;--cip:#1A2433;--cip-yazi:#C9D3E2;--cizgi:#263246;--serit:#263246;--serit-yazi:#E8EDF5;--serit-soluk:#9AA6B8;--anahtar:#5F8FD6;color-scheme:dark}}
+:root{--yaprak:#FFFDF8;--yaprak-k1:#E7E2D6;--yaprak-k2:#F4EFE3;--kandil:#FBF4E4;--kandil-k:#EBD9AE;--devam:#E4ECF7;--okundu:#E3F1EA;--okundu-y:#1F6F50;--yildiz-bos:#B5BDC9;--zemin:#EEF1F5;--kart:#FFFFFF;--yazi:#17202E;--soluk:#5A6578;--vurgu:#24406B;--vurgu-yazi:#FFFFFF;--etiket:#24406B;--cip:#FFFFFF;--cip-yazi:#3A4659;--cizgi:#DCE2EA;--serit:#17202E;--serit-yazi:#FFFFFF;--serit-soluk:#B7C3D6;--anahtar:#24406B;--boy:18px;color-scheme:light}
+:root[data-tema="koyu"]{--yaprak:#1F2A3B;--yaprak-k1:#2A3648;--yaprak-k2:#243042;--kandil:#2A2618;--kandil-k:#5A4A22;--devam:#1E2B40;--okundu:#16302A;--okundu-y:#7FD1AE;--yildiz-bos:#5D6A7E;--zemin:#0F1622;--kart:#1A2433;--yazi:#E8EDF5;--soluk:#9AA6B8;--vurgu:#5F8FD6;--vurgu-yazi:#0B1220;--etiket:#9DBBE6;--cip:#1A2433;--cip-yazi:#C9D3E2;--cizgi:#263246;--serit:#263246;--serit-yazi:#E8EDF5;--serit-soluk:#9AA6B8;--anahtar:#5F8FD6;color-scheme:dark}
+@media (prefers-color-scheme: dark){:root[data-tema="oto"]{--yaprak:#1F2A3B;--yaprak-k1:#2A3648;--yaprak-k2:#243042;--kandil:#2A2618;--kandil-k:#5A4A22;--devam:#1E2B40;--okundu:#16302A;--okundu-y:#7FD1AE;--yildiz-bos:#5D6A7E;--zemin:#0F1622;--kart:#1A2433;--yazi:#E8EDF5;--soluk:#9AA6B8;--vurgu:#5F8FD6;--vurgu-yazi:#0B1220;--etiket:#9DBBE6;--cip:#1A2433;--cip-yazi:#C9D3E2;--cizgi:#263246;--serit:#263246;--serit-yazi:#E8EDF5;--serit-soluk:#9AA6B8;--anahtar:#5F8FD6;color-scheme:dark}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--zemin);color:var(--yazi);font-family:Manrope,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
@@ -86,6 +86,8 @@ h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.01em;line-height:1.1
 .bolum.ic{padding:18px}
 .satir{display:flex;justify-content:space-between;align-items:center;min-height:58px;gap:12px}
 .satir + .satir{border-top:1px solid var(--cizgi)}
+.satir.alt-satir{border-top:0;min-height:48px;margin-top:-6px;padding-bottom:6px}
+.satir.alt-satir label{font-size:14px;color:var(--soluk)}
 .satir b{display:block;font-size:16px;font-weight:600}
 .satir small{display:block;font-size:13px;color:var(--soluk);margin-top:2px}
 .anahtar{flex-shrink:0;width:52px;height:32px;border:0;border-radius:16px;background:var(--cizgi);position:relative;transition:background .15s}
@@ -107,6 +109,69 @@ input[type="time"]:disabled{opacity:.45}
 .temalar button[aria-checked="true"]{border:2px solid var(--vurgu);color:var(--yazi);font-weight:700}
 .dip{margin:22px 4px 0;font-size:13px;line-height:1.55;color:var(--soluk);text-align:center}
 .uyari{margin:10px 0 4px;font-size:13px;line-height:1.5;color:var(--soluk)}
+.ikonlar{display:flex;gap:8px;flex-shrink:0}
+.ikonlar .yuvarlak{width:42px;height:42px}
+/* takvim yaprakları */
+.mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px;width:100%;padding:0;border:0;background:none;text-align:center}
+.yaprak{display:block;position:relative;border-radius:6px 6px 14px 14px;background:var(--yaprak);box-shadow:0 1px 0 var(--yaprak-k1),0 3px 0 var(--yaprak-k2),0 4px 0 var(--yaprak-k1),0 8px 16px rgba(20,30,45,.10);overflow:hidden;text-align:center;padding-bottom:12px;color:var(--yazi)}
+.yaprak .ust2{height:44px;display:flex;color:#fff;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;font-size:11.5px;font-weight:800;letter-spacing:.12em;position:relative;background:var(--r)}
+.yaprak .ust2::before,.yaprak .ust2::after{content:'';position:absolute;top:8px;width:9px;height:9px;border-radius:50%;background:var(--zemin);box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+.yaprak .ust2::before{left:22%}.yaprak .ust2::after{right:22%}
+.yaprak .ay{display:block;font-size:13px;font-weight:800;letter-spacing:.05em;margin-top:8px;color:var(--r2)}
+.yaprak .gun{display:block;font-size:62px;font-weight:800;line-height:1;letter-spacing:-.03em;margin-top:2px;color:var(--r2);font-variant-numeric:tabular-nums}
+.yaprak .yil{display:block;font-size:13px;font-weight:700;color:var(--soluk);margin-top:4px}
+.yaprak .hg{display:block;font-size:20px;font-weight:800;margin-top:2px}
+.yaprak .not2{display:block;font-size:11px;color:var(--soluk);margin-top:6px;padding:0 10px;line-height:1.4}
+.mini .yaprak{padding-bottom:8px;border-radius:5px 5px 10px 10px}
+.mini .yaprak .ust2{height:28px;font-size:8.5px;padding-bottom:4px;letter-spacing:.08em}
+.mini .yaprak .ust2::before,.mini .yaprak .ust2::after{top:4px;width:5px;height:5px}
+.mini .yaprak .ust2::before{left:9%}.mini .yaprak .ust2::after{right:9%}
+.mini .yaprak .gun{font-size:30px;margin-top:4px}
+.mini .yaprak .ay{font-size:9.5px;margin-top:2px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
+.y-mil{--r:#B3261E;--r2:#B3261E}.y-hic{--r:#1F6F50;--r2:#1F6F50}.y-rum{--r:#24406B;--r2:#24406B}.y-cel{--r:#8A5A1F;--r2:#8A5A1F}
+:root[data-tema="koyu"] .yaprak{--r2:color-mix(in srgb,var(--r) 50%,#fff)}
+@media (prefers-color-scheme: dark){:root[data-tema="oto"] .yaprak{--r2:color-mix(in srgb,var(--r) 50%,#fff)}}
+.yapraklar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.yapraklar .genis{grid-column:1/-1}
+.yapraklar .genis .gun{font-size:96px}
+.yapraklar .genis .ust2{height:52px;font-size:13px}
+.olaykart{margin-top:16px}
+.etk2{display:block;font-size:12px;font-weight:800;color:var(--etiket);letter-spacing:.07em;margin-bottom:4px}
+.olay{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--cizgi)}
+.olay:first-of-type{border-top:0}
+.olay .y{font-weight:800;color:var(--etiket);min-width:44px;font-size:15px}
+.olay .m{font-size:15px;line-height:1.5}
+.olay small{display:block;color:var(--soluk);font-size:12px;margin-top:2px}
+.kandil{display:flex;align-items:center;gap:14px;background:var(--kandil);border:1px solid var(--kandil-k);border-radius:18px;padding:16px 18px;margin-top:16px}
+.kandil .say{min-width:58px;height:58px;border-radius:14px;background:#C9A24A;color:#fff;display:grid;place-items:center;text-align:center;line-height:1;padding:4px}
+.kandil .say b{font-size:22px;display:block}.kandil .say span{font-size:10px;font-weight:700}
+.kandil h3{margin:0;font-size:16px}.kandil p{margin:2px 0 0;font-size:13px;color:var(--soluk)}
+.tk-dip{margin:16px 4px 0;font-size:12px;line-height:1.55;color:var(--soluk)}
+/* kaldığın yer */
+.devam{display:flex;align-items:center;gap:10px;background:var(--devam);border-radius:16px;padding:8px 8px 8px 16px;margin-top:12px;font-size:14.5px}
+.devam b{color:var(--etiket)}
+.devam .git{margin-left:auto;flex-shrink:0;height:36px;padding:0 14px;border:0;border-radius:11px;background:var(--vurgu);color:var(--vurgu-yazi);font-weight:700;font-size:14px}
+.devam .kapat{flex-shrink:0;width:36px;height:36px;border:0;background:none;color:var(--soluk);font-size:20px;line-height:1}
+/* favori yıldızı */
+.kart[data-no]{position:relative}
+.kart[data-no] .no{padding-right:40px}
+.yildiz{position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;background:none;color:var(--yildiz-bos);display:grid;place-items:center}
+.yildiz[aria-pressed="true"]{color:#C9A24A}
+.yildiz[aria-pressed="true"] svg{fill:#C9A24A}
+.kim{display:block;font-size:12px;font-weight:700;color:var(--soluk);letter-spacing:.04em;margin-bottom:8px;padding-right:40px}
+/* okudum */
+.okudum{width:100%;border:0;background:#1F6F50;color:#fff;border-radius:18px;padding:16px;font-weight:800;font-size:16px;text-align:center}
+.okudum small{display:block;font-weight:500;font-size:12.5px;opacity:.85;margin-top:3px}
+.okundu{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--okundu);color:var(--okundu-y);border-radius:18px;padding:12px 14px;font-weight:700;font-size:15px}
+.okundu button{border:0;background:none;color:var(--soluk);font-size:13px;text-decoration:underline;padding:6px}
+/* arama */
+.arakutu{display:flex;align-items:center;gap:10px;background:var(--kart);border-radius:14px;height:52px;padding:0 6px 0 14px;margin-top:16px;border:2px solid var(--vurgu)}
+.arakutu input::-webkit-search-cancel-button{display:none;-webkit-appearance:none}
+.arakutu input{flex:1;min-width:0;border:0;background:none;height:100%;font-size:17px;outline:none}
+.arakutu button{width:40px;height:40px;border:0;background:none;color:var(--soluk);font-size:20px}
+.sonuc{font-size:13px;color:var(--soluk);margin:12px 4px 0}
+mark{background:#FFE9A8;color:#17202E;border-radius:3px;padding:0 1px}
+.bos{margin:40px 10px 0;text-align:center;color:var(--soluk);font-size:15px;line-height:1.6}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -114,24 +179,86 @@ input[type="time"]:disabled{opacity:.45}
 <main id="uygulama" class="ekran" aria-live="polite"></main>
 <script id="veri" type="application/json">__VERI__</script>
 <script id="istihare" type="application/json">__ISTIHARE__</script>
+<script id="dini" type="application/json">__DINI__</script>
+<script id="nevruz" type="application/json">__NEVRUZ__</script>
+<script id="tarihte" type="application/json">__TARIHTE__</script>
+<script id="hicri" type="application/json">__HICRI__</script>
 <script>
 "use strict";
 const VERI = JSON.parse(document.getElementById('veri').textContent);
+const DINI = JSON.parse(document.getElementById('dini').textContent);
+const NEVRUZ = JSON.parse(document.getElementById('nevruz').textContent);
+const TARIHTE = JSON.parse(document.getElementById('tarihte').textContent);
 const GUNLER = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
 const ALT = { 'Cumartesi': 'Kur’ân-ı Kerîm’den dualar', 'Pazar': 'Seyyidü’l-İstiğfar', 'Cuma': 'Salâvât-ı Şerife' };
 const GIRIS = { 'Cumartesi': ['Kovulmuş şeytanın şerrinden Allah’a sığınırım.', 'Rahmân ve Rahîm Allah’ın adıyla.'] };
 const SALAVAT = 'Allahümme salli alâ Seyyidinâ Muhammedin ve alâ âlihî ve sahbihî ecmaîn.';
 const BOYUTLAR = [16, 17, 18, 20, 22, 24];
 const ANAHTAR = 'dualar-ayar';
-const VARSAYILAN = { boyut: 2, tema: 'oto', bildirim: { acik: false, saat: '07:00' } };
+const VARSAYILAN = { boyut: 2, tema: 'oto', takvim: true, bildirim: { sabah: false, saat: '07:00', aksam: false, aksamSaat: '21:00', kandil: false } };
 
 function ayarOku() {
-  try { const a = JSON.parse(localStorage.getItem(ANAHTAR) || '{}'); return { ...VARSAYILAN, ...a, bildirim: { ...VARSAYILAN.bildirim, ...(a.bildirim || {}) } }; }
-  catch { return structuredClone(VARSAYILAN); }
+  try {
+    const a = JSON.parse(localStorage.getItem(ANAHTAR) || '{}');
+    const b = { ...VARSAYILAN.bildirim, ...(a.bildirim || {}) };
+    // Önceki sürüm: { acik, saat }. Açık olan hatırlatma sabah hatırlatması olur, kandil bildirimi de açılır.
+    if (a.bildirim && 'acik' in a.bildirim) { b.sabah = !!a.bildirim.acik; b.kandil = !!a.bildirim.acik; delete b.acik; }
+    return { ...VARSAYILAN, ...a, bildirim: b };
+  } catch { return structuredClone(VARSAYILAN); }
 }
 function ayarYaz() { try { localStorage.setItem(ANAHTAR, JSON.stringify(ayar)); } catch {} }
+const sakla = { oku(k, v) { try { const x = localStorage.getItem(k); return x == null ? v : JSON.parse(x); } catch { return v; } }, yaz(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
 let ayar = ayarOku();
+
+/* ---- tarih yardımcıları ---- */
+const iki = (n) => String(n).padStart(2, '0');
+const isoGun = (d = new Date()) => d.getFullYear() + '-' + iki(d.getMonth() + 1) + '-' + iki(d.getDate());
+
+/* ---- takvimler ---- */
+const AY_TR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const HICRI_AY = ['Muharrem', 'Safer', 'Rebîülevvel', 'Rebîülâhir', 'Cemâziyelevvel', 'Cemâziyelâhir', 'Receb', 'Şâban', 'Ramazan', 'Şevvâl', 'Zilkâde', 'Zilhicce'];
+// Jülyen takvimindeki ay sırasıyla Rûmî ay adları (Ocak = Kânunusânî)
+const RUMI_AY = ['Kânunusânî', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Teşrinievvel', 'Teşrinisânî', 'Kânunuevvel'];
+const CELALI_AY = ['Ferverdîn', 'Ürdibehişt', 'Hordâd', 'Tîr', 'Mordâd', 'Şehrîver', 'Mihr', 'Âbân', 'Âzer', 'Dey', 'Behmen', 'İsfendârmâz'];
+const HAFTA = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+const HICRI = JSON.parse(document.getElementById('hicri').textContent);
+// Hicrî: Ümmü'l-Kurâ takvimindeki ay başları (1445-1460). Diyanet'in 2027 dini günler listesindeki bütün tarihlerle aynı çıkıyor.
+function hicri(d) {
+  const t = isoGun(d);
+  let i = HICRI.length - 1;
+  if (t < HICRI[0][0] || t >= HICRI[i][0]) return null;
+  while (HICRI[i][0] > t) i--;
+  const [Y, M, G] = HICRI[i][0].split('-').map(Number);
+  return { gun: jdn(d.getFullYear(), d.getMonth() + 1, d.getDate()) - jdn(Y, M, G) + 1, ay: HICRI_AY[HICRI[i][2] - 1], yil: HICRI[i][1] };
+}
+const jdn = (y, m, d) => { const a = Math.floor((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3; return d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045; };
+// Rûmî: yaprak takvimlerdeki gibi Jülyen günü (Miladîden 13 gün geri), yıl Mart’ta başlar, Miladî yıldan 584 eksik.
+function rumi(d) {
+  const c = jdn(d.getFullYear(), d.getMonth() + 1, d.getDate()) + 32082;
+  const dd = Math.floor((4 * c + 3) / 1461), e = c - Math.floor(1461 * dd / 4), m = Math.floor((5 * e + 2) / 153);
+  const gun = e - Math.floor((153 * m + 2) / 5) + 1, ay = m + 3 - 12 * Math.floor(m / 10), yil = dd - 4800 + Math.floor(m / 10);
+  return { gun, ay: RUMI_AY[ay - 1], yil: ay >= 3 ? yil - 584 : yil - 585 };
+}
+// Celâlî (Melikşah): otuzar günlük 12 ay + yıl sonunda 5-6 ekleme günü; yılbaşı Nevruz (güneşin Koç burcuna girdiği gün).
+// Celâlî yıl + 1078 = Nevruz’un düştüğü Miladî yıl (TDV, Celâlî Takvimi).
+function celali(d) {
+  const gun0 = jdn(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  let y = d.getFullYear();
+  if (!NEVRUZ[y] || gun0 < jdn(y, 3, NEVRUZ[y])) y--;
+  if (!NEVRUZ[y]) return null;
+  const sira = gun0 - jdn(y, 3, NEVRUZ[y]);
+  if (sira >= 360) return { gun: sira - 359, ay: 'Ekleme günü', yil: y - 1078, ekleme: true };
+  return { gun: sira % 30 + 1, ay: CELALI_AY[Math.floor(sira / 30)], yil: y - 1078 };
+}
+function siradakiDiniGun(d = new Date()) {
+  const bugun = isoGun(d);
+  const x = DINI.find((g) => g.t >= bugun);
+  if (!x) return null;
+  const [Y, M, G] = x.t.split('-').map(Number);
+  const kalan = Math.round((jdn(Y, M, G) - jdn(d.getFullYear(), d.getMonth() + 1, d.getDate())));
+  return { ...x, kalan, tarih: new Date(Y, M - 1, G) };
+}
 
 /* ---- bildirim ---- */
 class Uyari extends Error {}
@@ -139,6 +266,7 @@ const b64u = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/
 const cozu = (m) => Uint8Array.from(atob(m.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 const dakika = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 const fark = () => -new Date().getTimezoneOffset();
+const bildirimVar = (b = ayar.bildirim) => b.sabah || b.aksam || b.kandil;
 function kimlik() {
   try {
     let k = localStorage.getItem('dualar-kimlik');
@@ -166,20 +294,27 @@ async function abonelik() {
   const j = s.toJSON();
   return { uc: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth };
 }
-async function bildirimAc() {
+function sunucuAyar(b) { return { kimlik: kimlik(), saat: dakika(b.saat), fark: fark(), sabah: b.sabah, aksam: b.aksam ? dakika(b.aksamSaat) : -1, kandil: b.kandil }; }
+// Yeni ayarları sunucuya yazar. Kayıt yoksa (ilk açılış) izin ister ve abone olur. Hepsi kapalıysa kaydı siler.
+async function bildirimKaydet(b) {
+  if (!bildirimVar(b)) { await bildirimKapat(); return; }
   const engel = bildirimEngeli(); if (engel) throw new Uyari(engel);
-  const izin = await Notification.requestPermission();
-  if (izin !== 'granted') throw new Uyari('Bildirim izni verilmedi. iPhone’da Ayarlar › Bildirimler › Dualar bölümünden izin verebilirsiniz.');
-  await api('abone', 'PUT', { kimlik: kimlik(), abone: await abonelik(), saat: dakika(ayar.bildirim.saat), fark: fark() });
+  if (Notification.permission !== 'granted') {
+    const izin = await Notification.requestPermission();
+    if (izin !== 'granted') throw new Uyari('Bildirim izni verilmedi. iPhone’da Ayarlar › Bildirimler › Dualar bölümünden izin verebilirsiniz.');
+  }
+  await api('abone', 'PUT', { ...sunucuAyar(b), abone: await abonelik() });
+  const ok = sakla.oku('dualar-okundu', '');
+  if (ok === isoGun()) api('okundu', 'PUT', { kimlik: kimlik(), tarih: ok }).catch(() => {});
 }
 async function bildirimKapat() {
   try { await api('abone', 'DELETE', { kimlik: kimlik() }); } catch {}
   try { const s = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); await s?.unsubscribe(); } catch {}
 }
-// Açılışta eşitle: telefonun bildirim adresi değiştiyse ya da saat dilimi değiştiyse sunucu güncel kalsın.
+// Açılışta eşitle: telefonun bildirim adresi ya da saat dilimi değiştiyse sunucu güncel kalsın.
 async function esitle() {
-  if (!ayar.bildirim.acik || bildirimEngeli() || Notification.permission !== 'granted') return;
-  try { await api('abone', 'PUT', { kimlik: kimlik(), abone: await abonelik(), saat: dakika(ayar.bildirim.saat), fark: fark() }); } catch {}
+  if (!bildirimVar() || bildirimEngeli() || Notification.permission !== 'granted') return;
+  try { await api('abone', 'PUT', { ...sunucuAyar(ayar.bildirim), abone: await abonelik() }); } catch {}
 }
 function hataYazi(e) {
   if (e instanceof Uyari) return e.message;
@@ -189,13 +324,35 @@ function hataYazi(e) {
 }
 let bilMesaj = '', bilMesgul = false;
 
+/* ---- okundu, kaldığın yer, favoriler ---- */
+const okunduMu = () => sakla.oku('dualar-okundu', '') === isoGun();
+function okunduYap(evet) {
+  const t = evet ? isoGun() : '';
+  sakla.yaz('dualar-okundu', t); sakla.yaz('dualar-okundu-saat', evet ? iki(new Date().getHours()) + ':' + iki(new Date().getMinutes()) : '');
+  if (bildirimVar()) api('okundu', 'PUT', { kimlik: kimlik(), tarih: t }).catch(() => {});
+}
+function yerOku() { const y = sakla.oku('dualar-yer', null); return y && y.tarih === isoGun() ? y : null; }
+function yerYaz(no) {
+  if (durum.ekran !== 'gun' || durum.gun !== durum.bugun || !no) return;
+  const y = yerOku();
+  if (y && y.no === no) return;
+  sakla.yaz('dualar-yer', { tarih: isoGun(), gun: durum.gun, no, kapali: y ? y.kapali : false });
+}
+const favAnahtar = (g, n) => g + '|' + n;
+let favoriler = new Set(sakla.oku('dualar-favori', []));
+function favDegis(g, n) { const k = favAnahtar(g, n); favoriler.has(k) ? favoriler.delete(k) : favoriler.add(k); sakla.yaz('dualar-favori', [...favoriler]); return favoriler.has(k); }
+// Bir günün numaralı duaları: [{ no, d }]
+function numarali(g) { let n = 0; return VERI[g].filter((d) => d.t).map((d) => ({ no: ++n, d })); }
+
 const bugunAdi = () => GUNLER[(new Date().getDay() + 6) % 7];
-let durum = { ekran: 'gun', gun: bugunAdi(), bugun: bugunAdi(), tarih: new Date().toDateString() };
+let durum = { ekran: 'gun', gun: bugunAdi(), bugun: bugunAdi(), tarih: new Date().toDateString(), arama: '' };
 
 const svg = (yol, boy = 20) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('width', boy); s.setAttribute('height', boy); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '1.8'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = yol; return s; };
 const IKON = {
   ayar: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   geri: '<path d="M15 5l-7 7 7 7"/>',
+  ara: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  yildiz: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
   acik: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   koyu: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
   oto: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'
@@ -215,9 +372,63 @@ function uygula() {
   document.documentElement.dataset.tema = ayar.tema;
   document.documentElement.style.setProperty('--boy', BOYUTLAR[ayar.boyut] + 'px');
 }
-
 function tarihYazi() {
   return new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }).format(new Date());
+}
+const geriBaslik = (baslik) => el('header', { class: 'baslik2' },
+  el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Geri', on: { click: () => git('gun') } }, svg(IKON.geri)),
+  el('h1', { metin: baslik }));
+
+/* ---- takvim yaprakları ---- */
+function yaprak(sinif, ust, ay, gun, alt, ek, etiket = 'div') {
+  const ayE = el('span', { class: 'ay', metin: ay }), gunE = el('span', { class: 'gun', metin: String(gun) });
+  return el(etiket, { class: 'yaprak ' + sinif }, el('span', { class: 'ust2', metin: ust }), etiket === 'span' ? [gunE, ayE] : [ayE, gunE], alt ? el('span', { class: 'yil', metin: alt }) : null, ek);
+}
+function miniYapraklar() {
+  const d = new Date(), h = hicri(d), r = rumi(d), c = celali(d);
+  const ad = 'Takvim: ' + d.getDate() + ' ' + AY_TR[d.getMonth()] + (h ? ', Hicrî ' + h.gun + ' ' + h.ay : '') + ', Rûmî ' + r.gun + ' ' + r.ay + (c ? ', Celâlî ' + c.gun + ' ' + c.ay : '') + '. Takvimi aç';
+  return el('button', { type: 'button', class: 'mini', 'aria-label': ad, on: { click: () => git('takvim') } },
+    yaprak('y-mil', 'MİLADÎ', AY_TR[d.getMonth()].toLocaleUpperCase('tr'), d.getDate(), null, null, 'span'),
+    h ? yaprak('y-hic', 'HİCRÎ', h.ay.toLocaleUpperCase('tr'), h.gun, null, null, 'span') : null,
+    yaprak('y-rum', 'RÛMÎ', r.ay.toLocaleUpperCase('tr'), r.gun, null, null, 'span'),
+    c ? yaprak('y-cel', 'CELÂLÎ', c.ekleme ? 'EKLEME' : c.ay.toLocaleUpperCase('tr'), c.gun, null, null, 'span') : null);
+}
+function takvimEkrani() {
+  const d = new Date(), h = hicri(d), r = rumi(d), c = celali(d), k = siradakiDiniGun(d);
+  const olaylar = TARIHTE[iki(d.getMonth() + 1) + '-' + iki(d.getDate())] || [];
+  const kalanYazi = k && (k.kalan === 0 ? 'BUGÜN' : k.kalan === 1 ? 'YARIN' : null);
+  document.getElementById('uygulama').replaceChildren(...[
+    geriBaslik('Takvim'),
+    el('div', { class: 'yapraklar' },
+      yaprak('genis y-mil', 'MİLADÎ', (AY_TR[d.getMonth()] + ' ' + d.getFullYear()).toLocaleUpperCase('tr'), d.getDate(), null, el('span', { class: 'hg', metin: HAFTA[d.getDay()].toLocaleUpperCase('tr') })),
+      h ? yaprak('y-hic', 'HİCRÎ', h.ay.toLocaleUpperCase('tr'), h.gun, String(h.yil)) : null,
+      yaprak(h ? 'y-rum' : 'genis y-rum', 'RÛMÎ', r.ay.toLocaleUpperCase('tr'), r.gun, String(r.yil)),
+      c ? yaprak('genis y-cel', 'CELÂLÎ · MELİKŞAH TAKVİMİ', c.ekleme ? 'EKLEME GÜNÜ' : (c.ay + ' mâh-ı Celâlî').toLocaleUpperCase('tr'), c.gun, String(c.yil)) : null),
+    k ? el('div', { class: 'kandil' },
+      el('div', { class: 'say' }, kalanYazi ? el('b', { style: 'font-size:13px', metin: kalanYazi }) : [el('b', { metin: String(k.kalan) }), el('span', { metin: 'GÜN' })]),
+      el('div', {}, el('h3', { metin: k.ad }), el('p', { metin: k.tarih.getDate() + ' ' + AY_TR[k.tarih.getMonth()] + ' ' + HAFTA[k.tarih.getDay()] + (k.tur === 'kandil' ? ' akşamı' : '') + ' · ' + k.hicri }))) : null,
+    olaylar.length ? el('section', { class: 'kart olaykart', 'aria-label': 'İslâm ve Türk tarihinde bugün' },
+      el('span', { class: 'etk2', metin: 'İSLÂM VE TÜRK TARİHİNDE BUGÜN' }),
+      olaylar.map((o) => el('div', { class: 'olay' }, el('div', { class: 'y', metin: String(o.y) }), el('div', { class: 'm' }, o.m, el('small', { metin: o.k }))))) : null,
+    el('p', { class: 'tk-dip', metin: 'Hicrî tarih Ümmü’l-Kurâ hesabıyla bulunur; Diyanet’in takvimiyle bir gün fark edebilir. Kandil ve bayram günleri Diyanet İşleri Başkanlığı’nın dini günler listesinden alınmıştır. Rûmî tarih, yaprak takvimlerdeki gibi Jülyen takvimine göredir. Celâlî tarih Nevruz’dan itibaren otuzar günlük aylarla hesaplanır; Nevruz’un düştüğü güne göre bir gün kayabilir.' })
+  ].filter(Boolean));
+}
+
+/* ---- dua kartı ---- */
+function yildizDugme(g, n) {
+  const fav = favoriler.has(favAnahtar(g, n));
+  return el('button', { type: 'button', class: 'yildiz', 'aria-pressed': fav ? 'true' : 'false', 'aria-label': (fav ? 'Favorilerden çıkar: ' : 'Favorilere ekle: ') + g + ' Dua ' + n, on: { click: (e) => {
+    const b = e.currentTarget, x = favDegis(g, n);
+    b.setAttribute('aria-pressed', x ? 'true' : 'false'); b.setAttribute('aria-label', (x ? 'Favorilerden çıkar: ' : 'Favorilere ekle: ') + g + ' Dua ' + n);
+    if (durum.ekran === 'favori' && !x) ciz();
+  } } }, svg(IKON.yildiz, 22));
+}
+function duaKarti(g, no, d, ust, vurgula) {
+  return el('article', { class: 'kart', 'aria-label': (ust ? g + ' ' : '') + 'Dua ' + no, 'data-no': no, 'data-gun': g },
+    ust ? el('span', { class: 'kim', metin: ust }) : el('span', { class: 'no', metin: 'DUA ' + no }),
+    yildizDugme(g, no),
+    vurgula ? vurgula : el('p', { metin: d.t }),
+    d.r ? el('span', { class: 'kay', metin: '(' + d.r.replace(' | ', ' · ') + ')' }) : null);
 }
 
 function gunEkrani() {
@@ -230,30 +441,37 @@ function gunEkrani() {
   if (GIRIS[gun]) kartlar.push(el('article', { class: 'kart giris' }, GIRIS[gun].map((s) => el('p', { metin: s }))));
   for (const d of liste) {
     if (d.not) { kartlar.push(el('aside', { class: 'kart not' }, el('p', { metin: d.not }))); continue; }
-    no++;
-    kartlar.push(el('article', { class: 'kart', 'aria-label': 'Dua ' + no, 'data-no': no },
-      el('span', { class: 'no', metin: 'DUA ' + no }),
-      el('p', { metin: d.t }),
-      d.r ? el('span', { class: 'kay', metin: '(' + d.r.replace(' | ', ' · ') + ')' }) : null));
+    kartlar.push(duaKarti(gun, ++no, d));
   }
   kartlar.push(el('article', { class: 'kart son' }, el('p', { metin: SALAVAT }), el('div', { class: 'amin', metin: 'Âmîn' })));
+  if (bugun) kartlar.push(okunduMu()
+    ? el('div', { class: 'okundu', role: 'status' }, el('span', { metin: '✓ Bugünkü dualar okundu' + (sakla.oku('dualar-okundu-saat', '') ? ' · ' + sakla.oku('dualar-okundu-saat', '') : '') }), el('button', { type: 'button', on: { click: () => { okunduYap(false); ciz(); } } }, 'Geri al'))
+    : el('button', { type: 'button', class: 'okudum', on: { click: () => { okunduYap(true); ciz(); } } }, '✓ Bugünkü duaları okudum', el('small', { metin: ayar.bildirim.aksam ? 'Bugün “okudun mu” hatırlatması gelmez' : 'Okuduğun gün burada işaretli kalır' })));
+  const yer = bugun && !okunduMu() ? yerOku() : null;
+  const devam = yer && yer.gun === gun && yer.no >= 3 && !yer.kapali ? el('div', { class: 'devam' },
+    el('span', {}, 'Kaldığın yer: ', el('b', { metin: 'Dua ' + yer.no })),
+    el('button', { type: 'button', class: 'git', on: { click: () => { const k = kok.querySelector('.kart[data-no="' + yer.no + '"]'); if (k) window.scrollTo({ top: k.getBoundingClientRect().top + window.scrollY - 70, behavior: 'auto' }); } } }, 'Devam et'),
+    el('button', { type: 'button', class: 'kapat', 'aria-label': 'Kaldığın yer kutusunu kapat', on: { click: (e) => { sakla.yaz('dualar-yer', { ...yer, kapali: true }); e.currentTarget.parentElement.remove(); } } }, '×')) : null;
   kok.replaceChildren(...[
     el('header', { class: 'bas' },
       el('div', {},
         el('p', { class: 'ust', metin: bugun ? tarihYazi() : 'Bugün ' + durum.bugun }),
         el('h1', { metin: bugun ? 'Günün duaları' : gun + ' duaları' }),
         ALT[gun] ? el('p', { class: 'alt', metin: ALT[gun] }) : null),
-    ),
+      el('div', { class: 'ikonlar' },
+        el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ara', on: { click: () => git('ara') } }, svg(IKON.ara)),
+        el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Favorilerim', on: { click: () => git('favori') } }, svg(IKON.yildiz)),
+        el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: { click: () => git('ayarlar') } }, svg(IKON.ayar)))),
     el('div', { class: 'ust-perde', 'aria-hidden': 'true' }),
-    el('div', { class: 'yapiskan' },
-      el('nav', { class: 'gunler', 'aria-label': 'Günler' }, cipler),
-      el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: { click: () => git('ayarlar') } }, svg(IKON.ayar))),
+    el('div', { class: 'yapiskan' }, el('nav', { class: 'gunler', 'aria-label': 'Günler' }, cipler)),
+    ayar.takvim ? miniYapraklar() : null,
     bugun ? null : el('div', { class: 'don' }, el('span', { metin: 'Başka bir günün dualarına bakıyorsunuz.' }), el('button', { type: 'button', on: { click: () => { durum.gun = durum.bugun; ciz(true); } } }, 'Bugüne dön')),
+    devam,
     el('div', { class: 'liste' }, kartlar),
     el('div', { class: 'perde', 'aria-hidden': 'true' }),
     el('div', { class: 'serit', 'data-ozet': gun + ' · ' + sayi + ' dua' },
       el('span', { class: 'konum', metin: gun + ' · ' + sayi + ' dua' }),
-      el('span', { class: 'sag', metin: ayar.bildirim.acik ? 'Bildirim ' + ayar.bildirim.saat : '' }),
+      el('span', { class: 'sag', metin: bugun && okunduMu() ? '✓ Okundu' : ayar.bildirim.sabah ? 'Bildirim ' + ayar.bildirim.saat : '' }),
       el('button', { type: 'button', class: 'yukari', hidden: true, on: { click: basaDon } }, svg('<path d="M12 19V5M5 12l7-7 7 7"/>', 18), 'Başa dön'))
   ].filter(Boolean));
   const secili = kok.querySelector('.gunler [aria-current="true"]');
@@ -261,19 +479,20 @@ function gunEkrani() {
   konumGuncelle();
 }
 
-// Alttaki şerit: okunan yeri gösterir, aşağı inince "Başa dön" düğmesi çıkar.
+// Alttaki şerit: okunan yeri gösterir, aşağı inince "Başa dön" düğmesi çıkar. Okunan yer "kaldığın yer" olarak saklanır.
 function basaDon() { window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
 function konumGuncelle() {
   kaydirmaBekliyor = false;
   const kok = document.getElementById('uygulama'), serit = kok.querySelector('.serit');
   if (durum.ekran !== 'gun' || !serit) return;
-  const asagi = window.scrollY > 300, kartlar = kok.querySelectorAll('.kart[data-no]'), sinir = window.innerHeight * 0.4;
+  const asagi = window.scrollY > 300, kartlar = kok.querySelectorAll('.liste > .kart[data-no]'), sinir = window.innerHeight * 0.4;
   let n = 0;
   for (const k of kartlar) { if (k.getBoundingClientRect().top <= sinir) n = +k.dataset.no; else break; }
   serit.querySelector('.konum').textContent = asagi && n ? 'Dua ' + n + ' / ' + kartlar.length : serit.dataset.ozet;
   serit.querySelector('.yukari').hidden = !asagi;
   serit.querySelector('.sag').hidden = asagi || !serit.querySelector('.sag').textContent;
   kok.querySelector('.yapiskan')?.classList.toggle('golge', window.scrollY > 60);
+  if (asagi && n) yerYaz(n);
 }
 var kaydirmaBekliyor = false;
 window.addEventListener('scroll', () => { if (!kaydirmaBekliyor) { kaydirmaBekliyor = true; requestAnimationFrame(konumGuncelle); } }, { passive: true });
@@ -297,38 +516,83 @@ function istihareKarti() {
       p(IST.kaynak, 'kaynak')));
 }
 
+/* ---- favoriler ---- */
+function favoriEkrani() {
+  const liste = [];
+  for (const g of GUNLER) for (const { no, d } of numarali(g)) if (favoriler.has(favAnahtar(g, no))) liste.push(duaKarti(g, no, d, g.toLocaleUpperCase('tr') + ' · DUA ' + no));
+  document.getElementById('uygulama').replaceChildren(
+    geriBaslik('Favorilerim'),
+    liste.length ? el('p', { class: 'sonuc', metin: liste.length + ' dua · yıldıza dokununca listeden çıkar' }) : null,
+    liste.length ? el('div', { class: 'liste', style: 'margin-top:12px' }, liste)
+      : el('p', { class: 'bos', metin: 'Henüz favori dua yok. Bir duanın sağ üstündeki yıldıza dokununca burada toplanır.' }));
+}
+
+/* ---- arama ---- */
+// Büyük-küçük harf ve şapka (â, î, û) farkı gözetilmez. Aranan kelimede ş, ı, ğ, ç, ö, ü yoksa bunlar da sadeleşir:
+// "sifa" yazınca "şifa" bulunur, ama "şifa" yazınca "sıfat" bulunmaz. Her harf tek harfe dönüşür, böylece yerler korunur.
+const SAPKA = { 'â': 'a', 'î': 'i', 'û': 'u' };
+const sade = (m, hepsi) => Array.from(m, (h) => { const k = h.toLocaleLowerCase('tr'); if (SAPKA[k]) return SAPKA[k]; if (!hepsi) return k.charAt(0) || k; return (k === 'ı' ? 'i' : k.normalize('NFD').replace(/[\u0300-\u036f]/g, '')).charAt(0) || k; }).join('');
+const turkce = (q) => /[şığçöü]/.test(q.toLocaleLowerCase('tr'));
+function vurgulu(metin, aranan, hepsi) {
+  const s = sade(metin, hepsi), harfler = Array.from(metin), p = el('p');
+  let i = 0, j;
+  while ((j = s.indexOf(aranan, i)) !== -1) { p.append(harfler.slice(i, j).join(''), el('mark', { metin: harfler.slice(j, j + aranan.length).join('') })); i = j + aranan.length; }
+  p.append(harfler.slice(i).join(''));
+  return p;
+}
+function aramaSonuclari() {
+  const kutu = document.getElementById('sonuclar'); if (!kutu) return;
+  const ham = durum.arama.trim(), hepsi = !turkce(ham), q = sade(ham, hepsi);
+  if (q.length < 2) { kutu.replaceChildren(el('p', { class: 'bos', metin: 'En az iki harf yazın. Arama yedi günün bütün dualarında yapılır.' })); return; }
+  const bulunan = [];
+  for (const g of GUNLER) for (const { no, d } of numarali(g)) if (sade(d.t, hepsi).includes(q)) bulunan.push(duaKarti(g, no, d, g.toLocaleUpperCase('tr') + ' · DUA ' + no + (d.r ? ' · ' + d.r.split(' | ')[0] : ''), vurgulu(d.t, q, hepsi)));
+  kutu.replaceChildren(el('p', { class: 'sonuc', role: 'status', metin: bulunan.length ? bulunan.length + ' duada geçiyor' + (bulunan.length > 60 ? ' · ilk 60 gösteriliyor' : '') : 'Bulunamadı' }),
+    bulunan.length ? el('div', { class: 'liste', style: 'margin-top:12px' }, bulunan.slice(0, 60)) : el('p', { class: 'bos', metin: '“' + durum.arama.trim() + '” hiçbir duada geçmiyor.' }));
+}
+function aramaEkrani() {
+  const giris = el('input', { type: 'search', id: 'arama', placeholder: 'Dualarda ara', 'aria-label': 'Dualarda ara', autocomplete: 'off', enterkeyhint: 'search', value: durum.arama, on: { input: (e) => { durum.arama = e.target.value; aramaSonuclari(); }, keydown: (e) => { if (e.key === 'Enter') e.target.blur(); } } });
+  document.getElementById('uygulama').replaceChildren(
+    geriBaslik('Ara'),
+    el('div', { class: 'arakutu' }, svg(IKON.ara), giris, el('button', { type: 'button', 'aria-label': 'Temizle', on: { click: () => { durum.arama = ''; giris.value = ''; aramaSonuclari(); giris.focus(); } } }, '×')),
+    el('div', { id: 'sonuclar' }));
+  aramaSonuclari();
+  if (!durum.arama) setTimeout(() => giris.focus(), 50);
+}
+
+/* ---- ayarlar ---- */
 function ayarEkrani() {
   const kok = document.getElementById('uygulama');
   const b = ayar.bildirim;
   const ornek = el('p', { class: 'ornek', metin: 'Allahım! Ben Senden faydalı ilim, geniş rızık ve her derde şifa istiyorum.' });
   const boyutDugme = (fark, etiket, yazi) => el('button', { type: 'button', 'aria-label': etiket, disabled: (fark < 0 ? ayar.boyut === 0 : ayar.boyut === BOYUTLAR.length - 1), on: { click: () => { ayar.boyut = Math.min(BOYUTLAR.length - 1, Math.max(0, ayar.boyut + fark)); ayarYaz(); uygula(); ciz(); } } }, yazi);
   const tema = (k, ad) => el('button', { type: 'button', role: 'radio', 'aria-checked': ayar.tema === k ? 'true' : 'false', on: { click: () => { ayar.tema = k; ayarYaz(); uygula(); ciz(); } } }, svg(IKON[k]), ad);
+  // Bir bildirim ayarını değiştirir; sunucuya yazılamazsa eski hâline döner.
+  async function degis(alan, deger, mesaj) {
+    if (bilMesgul) return;
+    const eski = { ...b }, yeni = { ...b, [alan]: deger };
+    bilMesgul = true; bilMesaj = 'Kaydediliyor…'; ciz();
+    try { await bildirimKaydet(yeni); Object.assign(b, yeni); ayarYaz(); bilMesaj = mesaj(yeni); }
+    catch (e) { Object.assign(b, eski); bilMesaj = hataYazi(e); }
+    bilMesgul = false; ciz();
+  }
+  const anahtar = (id, acik, alan, mesaj) => el('button', { type: 'button', class: 'anahtar', id, role: 'switch', 'aria-checked': acik ? 'true' : 'false', 'aria-labelledby': id + '-e', disabled: bilMesgul, on: { click: () => degis(alan, !acik, mesaj) } });
+  const saatKutu = (id, deger, acik, alan, etiket) => el('input', { id, type: 'time', value: deger, 'aria-label': etiket, disabled: !acik || bilMesgul, on: { change: (e) => { if (/^\d{2}:\d{2}$/.test(e.target.value)) degis(alan, e.target.value, (y) => 'Kaydedildi. ' + etiket + ' her gün ' + y[alan] + '’de.'); } } });
+  const kapaliMi = (y) => !bildirimVar(y) ? ' Bütün bildirimler kapalı.' : '';
   kok.replaceChildren(...[
-    el('header', { class: 'baslik2' },
-      el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Geri', on: { click: () => git('gun') } }, svg(IKON.geri)),
-      el('h1', { metin: 'Ayarlar' })),
-    el('section', { class: 'bolum', 'aria-label': 'Hatırlatma' },
+    geriBaslik('Ayarlar'),
+    el('section', { class: 'bolum', 'aria-label': 'Bildirimler' },
       el('div', { class: 'satir' },
-        el('div', {}, el('b', { id: 'bil-etiket', metin: 'Günlük hatırlatma' }), el('small', { metin: 'Dokununca günün duaları açılır' })),
-        el('button', { type: 'button', class: 'anahtar', role: 'switch', 'aria-checked': b.acik ? 'true' : 'false', 'aria-labelledby': 'bil-etiket', disabled: bilMesgul, on: { click: async () => {
-          if (bilMesgul) return; bilMesgul = true; bilMesaj = b.acik ? 'Kapatılıyor…' : 'Açılıyor…'; ciz();
-          try {
-            if (!b.acik) { await bildirimAc(); b.acik = true; bilMesaj = 'Bildirim açıldı. Her gün ' + b.saat + '’de gelecek.'; }
-            else { await bildirimKapat(); b.acik = false; bilMesaj = 'Bildirim kapatıldı.'; }
-            ayarYaz();
-          } catch (e) { bilMesaj = hataYazi(e); }
-          bilMesgul = false; ciz();
-        } } })),
+        el('div', {}, el('b', { id: 'bil-sabah-e', metin: 'Sabah hatırlatması' }), el('small', { metin: 'Günün duaları seni bekliyor' })),
+        anahtar('bil-sabah', b.sabah, 'sabah', (y) => y.sabah ? 'Sabah hatırlatması açıldı. Her gün ' + y.saat + '’de gelecek.' : 'Sabah hatırlatması kapatıldı.' + kapaliMi(y))),
+      el('div', { class: 'satir alt-satir' }, el('label', { for: 'saat', metin: 'Sabah saati' }), saatKutu('saat', b.saat, b.sabah || b.kandil, 'saat', 'Sabah hatırlatması')),
       el('div', { class: 'satir' },
-        el('label', { for: 'saat' }, el('b', { metin: 'Saat' })),
-        el('input', { id: 'saat', type: 'time', value: b.saat, disabled: !b.acik || bilMesgul, on: { change: async (e) => {
-          if (!/^\d{2}:\d{2}$/.test(e.target.value)) return;
-          const eski = b.saat; b.saat = e.target.value; ayarYaz();
-          try { await api('abone', 'PUT', { kimlik: kimlik(), saat: dakika(b.saat), fark: fark() }); bilMesaj = 'Kaydedildi. Bildirim her gün ' + b.saat + '’de gelecek.'; }
-          catch (er) { if (er.kod === 404) { try { await bildirimAc(); bilMesaj = 'Kaydedildi. Bildirim her gün ' + b.saat + '’de gelecek.'; } catch (e2) { b.saat = eski; ayarYaz(); bilMesaj = hataYazi(e2); } } else { b.saat = eski; ayarYaz(); bilMesaj = hataYazi(er); } }
-          ciz();
-        } } })),
-      b.acik ? el('div', { class: 'satir' },
+        el('div', {}, el('b', { id: 'bil-aksam-e', metin: '“Okudun mu?” hatırlatması' }), el('small', { metin: 'O gün “okudum” demediysen gelir' })),
+        anahtar('bil-aksam', b.aksam, 'aksam', (y) => y.aksam ? '“Okudun mu?” hatırlatması açıldı. O gün okumadıysan ' + y.aksamSaat + '’de gelecek.' : '“Okudun mu?” hatırlatması kapatıldı.' + kapaliMi(y))),
+      el('div', { class: 'satir alt-satir' }, el('label', { for: 'aksam-saat', metin: 'Hatırlatma saati' }), saatKutu('aksam-saat', b.aksamSaat, b.aksam, 'aksamSaat', '“Okudun mu?” hatırlatması')),
+      el('div', { class: 'satir' },
+        el('div', {}, el('b', { id: 'bil-kandil-e', metin: 'Kandil ve mübarek günler' }), el('small', { metin: 'O günün sabahı, sabah saatinde gelir' })),
+        anahtar('bil-kandil', b.kandil, 'kandil', (y) => y.kandil ? 'Kandil ve mübarek gün bildirimi açıldı.' + (siradakiDiniGun() ? ' Sıradaki: ' + siradakiDiniGun().ad + '.' : '') : 'Kandil bildirimi kapatıldı.' + kapaliMi(y))),
+      bildirimVar() ? el('div', { class: 'satir' },
         el('div', {}, el('b', { metin: 'Deneme bildirimi' }), el('small', { metin: 'Birkaç saniye içinde gelmeli' })),
         el('button', { type: 'button', class: 'kucuk', disabled: bilMesgul, on: { click: async () => {
           bilMesgul = true; bilMesaj = 'Gönderiliyor…'; ciz();
@@ -343,23 +607,30 @@ function ayarEkrani() {
     el('section', { class: 'bolum ic', 'aria-label': 'Görünüm' },
       el('b', { metin: 'Görünüm', style: 'font-size:16px;font-weight:600' }),
       el('div', { class: 'temalar', role: 'radiogroup', 'aria-label': 'Görünüm' }, tema('acik', 'Açık'), tema('koyu', 'Koyu'), tema('oto', 'Otomatik'))),
-    el('p', { class: 'dip', metin: 'Ayarlar yalnızca bu telefonda saklanır; her telefonun ayarı kendine aittir.' }),
+    el('section', { class: 'bolum', 'aria-label': 'Takvim' },
+      el('div', { class: 'satir' },
+        el('div', {}, el('b', { id: 'ay-takvim-e', metin: 'Takvim yaprakları' }), el('small', { metin: 'Günün sayfasında göster' })),
+        el('button', { type: 'button', class: 'anahtar', id: 'ay-takvim', role: 'switch', 'aria-checked': ayar.takvim ? 'true' : 'false', 'aria-labelledby': 'ay-takvim-e', on: { click: () => { ayar.takvim = !ayar.takvim; ayarYaz(); ciz(); } } }))),
+    el('p', { class: 'dip', metin: 'Ayarlar, favoriler ve kaldığın yer yalnızca bu telefonda saklanır. “Okudun mu?” hatırlatması için sunucuya yalnızca o günün okunduğu bilgisi gider.' }),
     el('p', { class: 'dip', metin: 'Dualar: Aliyyü’l-Kârî, El-Hizbü’l-A’zam. Hazırlayan: Mehmet Ali Damarlıtaş.' })
   ].filter(Boolean));
 }
 
+const EKRANLAR = { gun: gunEkrani, ayarlar: ayarEkrani, takvim: takvimEkrani, favori: favoriEkrani, ara: aramaEkrani };
 function ciz(basaDon) {
-  if (durum.ekran === 'ayarlar') ayarEkrani(); else gunEkrani();
+  (EKRANLAR[durum.ekran] || gunEkrani)();
   if (basaDon) window.scrollTo(0, 0);
 }
+const hashEkran = () => { const h = location.hash.slice(1); return EKRANLAR[h] && h !== 'gun' ? h : 'gun'; };
 function git(ekran) {
   if (ekran === durum.ekran) return;
+  if (ekran !== 'gun' && durum.ekran !== 'gun') { durum.ekran = ekran; history.replaceState({ e: ekran }, '', '#' + ekran); ciz(true); return; }
   durum.ekran = ekran;
-  if (ekran === 'ayarlar') history.pushState({ e: 'ayarlar' }, '', '#ayarlar');
-  else if (location.hash === '#ayarlar') { history.back(); return; }
+  if (ekran !== 'gun') history.pushState({ e: ekran }, '', '#' + ekran);
+  else if (location.hash) { history.back(); return; }
   ciz(true);
 }
-window.addEventListener('popstate', () => { durum.ekran = location.hash === '#ayarlar' ? 'ayarlar' : 'gun'; ciz(true); });
+window.addEventListener('popstate', () => { durum.ekran = hashEkran(); ciz(true); });
 
 // Gün değiştiyse (gece yarısı geçti, uygulama arkada açık kaldı) bugünü yenile.
 function gunuDenetle() {
@@ -368,17 +639,17 @@ function gunuDenetle() {
   const eskiBugun = durum.bugun;
   durum.tarih = t; durum.bugun = bugunAdi();
   if (durum.gun === eskiBugun) durum.gun = durum.bugun;
-  if (durum.ekran === 'gun') ciz(true);
+  if (durum.ekran === 'gun' || durum.ekran === 'takvim') ciz(true);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') gunuDenetle(); });
 setInterval(gunuDenetle, 60000);
 
-if (location.hash === '#ayarlar') history.replaceState(null, '', location.pathname);
+if (location.hash) history.replaceState(null, '', location.pathname);
 uygula();
 ciz();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
-  navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.git === 'bugun') { gunuDenetle(); durum.gun = durum.bugun; if (durum.ekran !== 'gun') { durum.ekran = 'gun'; if (location.hash === '#ayarlar') history.replaceState(null, '', location.pathname); } ciz(true); } });
+  navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.git === 'bugun') { gunuDenetle(); durum.gun = durum.bugun; if (durum.ekran !== 'gun') { durum.ekran = 'gun'; if (location.hash) history.replaceState(null, '', location.pathname); } ciz(true); } });
 }
 esitle();
 </script>

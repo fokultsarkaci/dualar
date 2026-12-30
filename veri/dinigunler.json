@@ -1,0 +1,135 @@
+[
+{
+"t": "2027-01-04",
+"ad": "Miraç Kandili",
+"baslik": "Bu akşam Miraç Kandili",
+"hicri": "27 Receb gecesi",
+"tur": "kandil"
+},
+{
+"t": "2027-01-22",
+"ad": "Berat Kandili",
+"baslik": "Bu akşam Berat Kandili",
+"hicri": "15 Şâban gecesi",
+"tur": "kandil"
+},
+{
+"t": "2027-02-08",
+"ad": "Ramazan Başlangıcı",
+"baslik": "Bugün Ramazan’ın ilk günü",
+"hicri": "1 Ramazan",
+"tur": "gun"
+},
+{
+"t": "2027-03-05",
+"ad": "Kadir Gecesi",
+"baslik": "Bu akşam Kadir Gecesi",
+"hicri": "27 Ramazan gecesi",
+"tur": "kandil"
+},
+{
+"t": "2027-03-08",
+"ad": "Ramazan Bayramı Arefesi",
+"baslik": "Bugün Ramazan Bayramı arefesi",
+"hicri": "29 Ramazan",
+"tur": "gun"
+},
+{
+"t": "2027-03-09",
+"ad": "Ramazan Bayramı 1. gün",
+"baslik": "Ramazan Bayramı’nız mübarek olsun",
+"hicri": "1 Şevvâl",
+"tur": "bayram"
+},
+{
+"t": "2027-03-10",
+"ad": "Ramazan Bayramı 2. gün",
+"baslik": "Ramazan Bayramı 2. gün",
+"hicri": "2 Şevvâl",
+"tur": "bayram"
+},
+{
+"t": "2027-03-11",
+"ad": "Ramazan Bayramı 3. gün",
+"baslik": "Ramazan Bayramı 3. gün",
+"hicri": "3 Şevvâl",
+"tur": "bayram"
+},
+{
+"t": "2027-05-15",
+"ad": "Kurban Bayramı Arefesi",
+"baslik": "Bugün Kurban Bayramı arefesi",
+"hicri": "9 Zilhicce",
+"tur": "gun"
+},
+{
+"t": "2027-05-16",
+"ad": "Kurban Bayramı 1. gün",
+"baslik": "Kurban Bayramı’nız mübarek olsun",
+"hicri": "10 Zilhicce",
+"tur": "bayram"
+},
+{
+"t": "2027-05-17",
+"ad": "Kurban Bayramı 2. gün",
+"baslik": "Kurban Bayramı 2. gün",
+"hicri": "11 Zilhicce",
+"tur": "bayram"
+},
+{
+"t": "2027-05-18",
+"ad": "Kurban Bayramı 3. gün",
+"baslik": "Kurban Bayramı 3. gün",
+"hicri": "12 Zilhicce",
+"tur": "bayram"
+},
+{
+"t": "2027-05-19",
+"ad": "Kurban Bayramı 4. gün",
+"baslik": "Kurban Bayramı 4. gün",
+"hicri": "13 Zilhicce",
+"tur": "bayram"
+},
+{
+"t": "2027-06-06",
+"ad": "Hicrî Yılbaşı",
+"baslik": "Bugün Hicrî Yılbaşı (1449)",
+"hicri": "1 Muharrem 1449",
+"tur": "gun"
+},
+{
+"t": "2027-06-15",
+"ad": "Âşûre Günü",
+"baslik": "Bugün Âşûre Günü",
+"hicri": "10 Muharrem",
+"tur": "gun"
+},
+{
+"t": "2027-08-13",
+"ad": "Mevlid Kandili",
+"baslik": "Bu akşam Mevlid Kandili",
+"hicri": "12 Rebîülevvel gecesi",
+"tur": "kandil"
+},
+{
+"t": "2027-11-29",
+"ad": "Üç Ayların Başlangıcı",
+"baslik": "Bugün Üç Aylar başlıyor",
+"hicri": "1 Receb",
+"tur": "gun"
+},
+{
+"t": "2027-12-02",
+"ad": "Regaib Kandili",
+"baslik": "Bu akşam Regaib Kandili",
+"hicri": "Receb’in ilk Cuma gecesi",
+"tur": "kandil"
+},
+{
+"t": "2027-12-24",
+"ad": "Miraç Kandili",
+"baslik": "Bu akşam Miraç Kandili",
+"hicri": "27 Receb gecesi",
+"tur": "kandil"
+}
+]

@@ -40,7 +40,9 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8790), Sahte); threading.Thr
 
 ortam = dict(os.environ, NO_PROXY='127.0.0.1,localhost', no_proxy='127.0.0.1,localhost')
 for k in ('HTTPS_PROXY', 'https_proxy', 'HTTP_PROXY', 'http_proxy'): ortam.pop(k, None)
-wr = subprocess.Popen(['npx', 'wrangler', 'dev', '--port', '8787', '--ip', '127.0.0.1', '--var', 'DENEME_UC:' + SAHTE, '--persist-to', '/tmp/dualar-wrangler'], cwd=KOK, env=ortam, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+BUGUN = datetime.now(timezone(timedelta(hours=3))).strftime('%Y-%m-%d')
+DENEME_DINI = json.dumps([{'t': BUGUN, 'ad': 'Deneme Kandili', 'baslik': 'Bu akşam Deneme Kandili', 'hicri': '-', 'tur': 'kandil'}], ensure_ascii=False)
+wr = subprocess.Popen(['npx', 'wrangler', 'dev', '--port', '8787', '--ip', '127.0.0.1', '--var', 'DENEME_UC:' + SAHTE, '--var', 'DENEME_DINI:' + DENEME_DINI, '--persist-to', '/tmp/dualar-wrangler'], cwd=KOK, env=ortam, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 gunluk = []
 threading.Thread(target=lambda: [gunluk.append(l) for l in wr.stdout], daemon=True).start()
 for _ in range(90):
@@ -96,17 +98,40 @@ try:
     simdi = datetime.now(timezone(timedelta(hours=3)))
     hedef = simdi.replace(second=0, microsecond=0) + timedelta(minutes=1)
     if (hedef - simdi).total_seconds() < 15: hedef += timedelta(minutes=1)
-    d, j = istek('abone', 'PUT', {'kimlik': b.kimlik, 'saat': hedef.hour * 60 + hedef.minute, 'fark': 180})
+    hd = hedef.hour * 60 + hedef.minute
+    d, j = istek('abone', 'PUT', {'kimlik': b.kimlik, 'saat': hd, 'fark': 180})
     beklenen_t = int(hedef.timestamp() * 1000)
-    ok(f'Eşinin saati {hedef:%H:%M} yapıldı, sunucu doğru anı hesapladı', d == 200 and j.get('sonraki') == beklenen_t)
+    ok(f'Eşinin saati {hedef:%H:%M} yapıldı (eski sürüm isteği), sunucu doğru anı hesapladı', d == 200 and j.get('sonraki') == beklenen_t and j.get('sonraki_a') is None)
+    # yeni ayarlar: akşam hatırlatması, okundu, kandil
+    c_, e_, k_, f_ = Telefon('aksam'), Telefon('okudu'), Telefon('kandil'), Telefon('kandilsiz')
+    TELEFONLAR.update(aksam=c_, okudu=e_, kandil=k_, kandilsiz=f_)
+    d1 = istek('abone', 'PUT', {'kimlik': c_.kimlik, 'abone': c_.abone, 'saat': uzak, 'fark': 180, 'sabah': False, 'aksam': hd, 'kandil': False})
+    ok('Akşam hatırlatması kuruldu, zamanı doğru', d1[0] == 200 and d1[1].get('sonraki_a') == beklenen_t)
+    istek('abone', 'PUT', {'kimlik': e_.kimlik, 'abone': e_.abone, 'saat': uzak, 'fark': 180, 'sabah': False, 'aksam': hd, 'kandil': False})
+    d2 = istek('okundu', 'PUT', {'kimlik': e_.kimlik, 'tarih': BUGUN})
+    ok('"Okundu" kaydedildi', d2[0] == 200 and d2[1].get('kayit') is True)
+    ok('Kayıtsız telefonun "okundu"su kabul edilir ama kayıt yok', istek('okundu', 'PUT', {'kimlik': b64u(os.urandom(32)), 'tarih': BUGUN})[1].get('kayit') is False)
+    ok('Geçersiz tarih reddedildi', istek('okundu', 'PUT', {'kimlik': e_.kimlik, 'tarih': '30.12.2026'})[0] == 400)
+    istek('abone', 'PUT', {'kimlik': k_.kimlik, 'abone': k_.abone, 'saat': hd, 'fark': 180, 'sabah': False, 'aksam': -1, 'kandil': True})
+    istek('abone', 'PUT', {'kimlik': f_.kimlik, 'abone': f_.abone, 'saat': hd, 'fark': 180, 'sabah': True, 'aksam': -1, 'kandil': False})
+    ok('Geçersiz akşam saati reddedildi', istek('abone', 'PUT', {'kimlik': f_.kimlik, 'saat': hd, 'fark': 180, 'aksam': 2000})[0] == 400)
     once = len(GELEN)
-    geldi = bekle(lambda: len(GELEN) > once, (hedef - datetime.now(timezone(timedelta(hours=3)))).total_seconds() + 25)
-    son = GELEN[-1] if geldi else {}
-    gun = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'][hedef.weekday()]
-    ok(f'Saatinde bildirim geldi ({gun})', geldi and son['tel'] == 'es' and son['ileti'] == {'is': 'dua', 'etiket': son['ileti'].get('etiket'), 'baslik': 'Günün duaları', 'metin': gun + ' duaları seni bekliyor.'})
-    if geldi: ok(f'Gecikme {son["zaman"] - hedef.timestamp():.1f} sn (60 sn içinde)', 0 <= son['zaman'] - hedef.timestamp() < 60)
+    geldi = bekle(lambda: len(GELEN) >= once + 4, (hedef - datetime.now(timezone(timedelta(hours=3)))).total_seconds() + 25)
     time.sleep(8)
-    ok('Aynı bildirim ikinci kez gitmedi, Burak’a da gitmedi', len(GELEN) == once + 1)
+    yeni = {g['tel']: g for g in GELEN[once:]}
+    gun = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'][hedef.weekday()]
+    son = yeni.get('es', {})
+    ok(f'Saatinde bildirim geldi ({gun})', son and son['ileti'] == {'is': 'dua', 'etiket': son['ileti'].get('etiket'), 'baslik': 'Günün duaları', 'metin': gun + ' duaları seni bekliyor.'})
+    if son: ok(f'Gecikme {son["zaman"] - hedef.timestamp():.1f} sn (60 sn içinde)', 0 <= son['zaman'] - hedef.timestamp() < 60)
+    x = yeni.get('aksam', {}).get('ileti', {})
+    ok('"Okudun mu?" hatırlatması geldi: ' + str(x.get('baslik')) + ' / ' + str(x.get('metin')), x.get('baslik') == 'Bugünkü duaları okudun mu?' and x.get('metin') == gun + ' dualarını henüz okumadın.')
+    ok('O gün "okudum" diyen telefona hatırlatma gitmedi', 'okudu' not in yeni)
+    x = yeni.get('kandil', {}).get('ileti', {})
+    ok('Kandil günü: "Bu akşam Deneme Kandili" (sabah hatırlatması kapalıyken de)', x.get('baslik') == 'Bu akşam Deneme Kandili' and x.get('metin') == gun + ' duaları seni bekliyor.')
+    x = yeni.get('kandilsiz', {}).get('ileti', {})
+    ok('Kandil bildirimi kapalı telefona normal sabah hatırlatması', x.get('baslik') == 'Günün duaları')
+    ok('Her telefona tek bildirim, Burak’a hiç', len(GELEN) - once == 4 and 'burak' not in yeni)
+    for tl in (c_, e_, k_, f_): istek('abone', 'DELETE', {'kimlik': tl.kimlik})
     # doğrulamalar
     ok('Geçersiz kimlik reddedildi', istek('abone', 'PUT', {'kimlik': 'kisa', 'abone': a.abone, 'saat': 60, 'fark': 180})[0] == 400)
     yab = dict(a.abone, uc='https://saldirgan.example.com/x')
